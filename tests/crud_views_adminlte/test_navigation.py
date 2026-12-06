@@ -4,15 +4,17 @@ tree CSS (tracker A23) and the sidebar bridge (tracker A21, A22)."""
 import copy
 import re
 from pathlib import Path
+from unittest import mock
 
 import lxml.html
 import pytest
 from crud_views.lib.button_classes import get_button_classes
 from crud_views_experimental.navigation import Navigation, NavigationContext, NavNode, ResolvedNode
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import resolve, reverse
 
 import crud_views_adminlte
@@ -271,3 +273,47 @@ def test_sidebar_items_conversion():
     (_, submenu) = sidebar_items(nested_result, RequestFactory().get("/l/"))
     assert submenu["text"] == "Sub" and submenu["active"] is True
     assert submenu["submenu"] == [{"text": "Leaf", "href": "/l/", "active": True}]
+
+
+class SidebarCheckTests(SimpleTestCase):
+    """Checks E016-E018 for the sidebar bridge; silent without the setting."""
+
+    def ids(self):
+        from crud_views_adminlte.checks import check_sidebar_navigation
+
+        return [message.id for message in check_sidebar_navigation()]
+
+    def test_no_setting_no_message(self):
+        assert self.ids() == []
+
+    def test_valid_setup_no_message(self):
+        with bridge():
+            assert self.ids() == []
+
+    def test_e016_experimental_app_missing(self):
+        with bridge(), mock.patch.object(apps, "is_installed", lambda name: name != "crud_views_experimental"):
+            assert self.ids() == ["crud_views_adminlte.E016"]
+
+    def test_e017_unknown_navigation(self):
+        from crud_views_adminlte.checks import check_sidebar_navigation
+
+        with bridge("nope"):
+            (message,) = check_sidebar_navigation()
+        assert message.id == "crud_views_adminlte.E017"
+        assert "'nope'" in message.msg and "CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION" in message.msg
+
+    def test_e018_processor_missing(self):
+        templates = copy.deepcopy(settings.TEMPLATES)
+        with override_settings(
+            TEMPLATES=templates, CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"
+        ):
+            assert self.ids() == ["crud_views_adminlte.E018"]
+
+    def test_e018_processor_before_the_host(self):
+        templates = templates_with_processor()
+        processors = templates[0]["OPTIONS"]["context_processors"]
+        processors.insert(0, processors.pop())
+        with override_settings(
+            TEMPLATES=templates, CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"
+        ):
+            assert self.ids() == ["crud_views_adminlte.E018"]

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     # The theme overrides crud_views and crud_views_object_detail templates, so it must come before both.
     "crud_views_adminlte",
     "crud_views.apps.CrudViewsConfig",
+    # After crud_views, as upstream's docs show; the sidebar navigation (config/navigation.py) needs it.
     "crud_views_experimental",
     "crud_views_object_detail",
     "crud_views_workflow.apps.CrudViewsWorkflowConfig",

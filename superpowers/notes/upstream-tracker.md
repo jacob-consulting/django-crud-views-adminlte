@@ -34,7 +34,35 @@ Measured with nox `tests`/`examples` (3.15 x 6.1) against GitHub `main` @ `b6dc4
   unaffected (no change to the files they name).
 - No action: W352/W357 split, removed `crud_views/shared/config.html`, W111 (the theme's page passes), raised floors,
   German catalogues, canaries (upstream runs Tabler and CoreUI only).
-- Experimental navigation (#423, #425, #428, #430): not supported yet; entries follow with the navigation support.
+- Experimental navigation (#423, #425, #428, #430): adopted. The sidebar can be fed by one navigation through the
+  optional `sidebar_navigation` processor (A21, A22), the in-page tree and NavBar get class keys and CSS (A23), checks
+  E016-E018 guard the setup, and the demo's main menu is `example/config/navigation.py` (lot tree and NavBar on the lot
+  pages; `dev/acme_example_drift.md` lists the differences from Acme's example). `ADMINLTE["menu"]` hosts are
+  unaffected.
+- Status notes: A10 and A14 are moot for a navigation-fed sidebar (upstream drops empty groups, no header without
+  entries) and still apply to `ADMINLTE["menu"]`; the demo no longer relies on either. C7 is unchanged: the Guardian
+  lists stay visible to every signed-in user, so Customers shows for Sam and for a user without any permission (Tabler
+  finding 45 describes the same behaviour; not new, not fixed by the navigation).
+- Rulings made during the run:
+  - The card Details outline (`card:primary`) is adopted ahead of #466 (see above).
+  - A request without a user gets an empty sidebar from the processor (no exception, no stray header).
+  - The demo's `roastery/views.py` imports `cv_is_modal_request` from the public `crud_views.lib.view` (CoreUI did the
+    same; Tabler still imports it from `.base`).
+  - users-new highlighting (`/users/new/` lights up Users, where Tabler marks nothing) is accepted under A22.
+- Browser pass (procedure step 4), 2026-12-06, headless Chromium 159 on the VM (Playwright), demo served on a spare
+  port (8000 was taken by another process): sidebar as alex, sam and kim, light and dark, 1280 and 375px: alex sees
+  every section including Users, sam and kim every section except Users; no sideways page scroll, the 375px sidebar
+  opens as an overlay. Highlight as alex: `/customer/19/order/72/detail/` Customers, `/lot/2/detail/` and
+  `/lot/2/lotbatch/30/detail/` Green lots, `/batch/30/detail/` Roast batches, `/orders/`, `/orders/card/` and
+  `/orders/create/` Orders, `/users/` Users. On the lot page the tree and NavBar render; below lg the tree sits behind
+  a "This lot" toggle that opens and closes. Product cards' Details outline (`btn btn-sm btn-outline-primary`) is
+  readable with sienna in both modes (light `#a0522d`, dark the lightened `rgb(175, 110, 79)` on the dark card), so no
+  `acme.css` rule is needed under A13. A modal delete (showcase item) opens and cancels, the order line formset adds a
+  row and marks one for removal, the customer form's `kind` toggle enables and shows `price_tier` and
+  `payment_terms`; no console errors on any of these pages. Not clicked through: the submits (covered by the demo
+  tests). Seen, not caused by this change: on the lot detail page in dark mode the collapsed property groups of the
+  object-detail accordion stay light.
+- Verification: `task test` (theme 111, demo 298, system check clean); nox `tests` and `examples` for 3.15 x 6.1 and 3.12 x 6.0, `package` and `docs`: 6/6 green (3.13 and 3.14 not run).
 
 ## 2026-11-23: CI, Codecov and Read the Docs
 

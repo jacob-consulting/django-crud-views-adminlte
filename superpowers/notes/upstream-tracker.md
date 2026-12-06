@@ -125,6 +125,7 @@ Pending pin bumps (the upstream PRs are still open; follow "Pin bump procedure" 
 | A18 | confirmed | `.card-header.d-flex::after` in `crud_views_adminlte.css` |
 | A19 | confirmed | crud_views' table template in the settings; recorded in `docs/theme_internals.md` |
 | A20 | confirmed | none (cosmetic) |
+| A23 | confirmed | tree rules in `crud_views_adminlte.css`; `experimental-navigation-tree:*` keys in `buttons.py` |
 
 Comparison with the sibling trackers (Tabler: `tabler-test/dev/crud_views_upstream_findings_roastery.md`; CoreUI:
 `django-crud-views-core-ui/superpowers/notes/upstream-tracker.md`):
@@ -667,3 +668,17 @@ Open items from the browser pass that are not entries here (third party or demo-
 - Proposed upstream fix: centre the breadcrumb with `min-height: 2.5rem; align-items: center` instead of the line
   height.
 - Verified against: adminlte-django 0.3.3
+
+## A23. Experimental navigation tree needs its own density, indent and hover
+
+- Status: confirmed · Severity: cosmetic
+- Symptom: upstream's tree defaults (`navigation.css`, django-crud-views `crud_views_experimental`) are visual CSS in
+  `:where()`, sized for a full-width page (2.5rem rows, 1rem text). In AdminLTE's sidebar width they are too loose;
+  Bootstrap's `.list-unstyled` and `.small` also beat the nested indent (upstream #432) and the small-text size, and
+  the tree's links need a body colour and a hover background.
+- Minimal repro: render a `Navigation` with `tree.html` and the stock class keys on an AdminLTE page.
+- Workaround: `cv-adminlte-tree*` classes through the `experimental-navigation-tree:*` keys (`buttons.py`) and their
+  rules in `src/crud_views_adminlte/static/crud_views_adminlte/crud_views_adminlte.css` (hover `--bs-tertiary-bg`);
+  guarded by `tests/crud_views_adminlte/test_navigation.py`.
+- Proposed upstream fix: none needed beyond #430 (visual defaults in `:where()`); this is the intended override path.
+- Verified against: django-crud-views `b6dc4f10`

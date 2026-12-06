@@ -21,6 +21,10 @@ SAME_AS_TEST_SETTINGS = [
 ]
 
 
+# Apps the docs do not list in the main block; a later docs task adds the optional block for them.
+OPTIONAL_APPS = {"crud_views_experimental"}
+
+
 def docs_settings() -> dict:
     blocks = re.findall(r"```python\n(.*?)```", DOCS.read_text(), flags=re.DOTALL)
     (block,) = [b for b in blocks if b.startswith("# settings.py")]
@@ -36,10 +40,14 @@ def test_docs_settings_snippet():
 
     # The apps the docs list, in the order they matter, are those of the test settings (which add its own test app).
     docs_apps = list(snippet["INSTALLED_APPS"])
-    test_apps = [app for app in settings.INSTALLED_APPS if app in docs_apps or not app.startswith("tests.")]
+    test_apps = [
+        app
+        for app in settings.INSTALLED_APPS
+        if app not in OPTIONAL_APPS and (app in docs_apps or not app.startswith("tests."))
+    ]
     assert [app for app in test_apps if app in docs_apps] == [app for app in docs_apps if app in test_apps]
     for app in settings.INSTALLED_APPS:
-        if not app.startswith("tests."):
+        if not app.startswith("tests.") and app not in OPTIONAL_APPS:
             assert app in docs_apps, app
 
     adminlte = snippet["ADMINLTE"]

@@ -21,13 +21,13 @@ SAME_AS_TEST_SETTINGS = [
 ]
 
 
-# Apps the docs do not list in the main block; a later docs task adds the optional block for them.
+# Apps the main docs block does not list; the optional navigation block adds them.
 OPTIONAL_APPS = {"crud_views_experimental"}
 
 
 def docs_settings() -> dict:
     blocks = re.findall(r"```python\n(.*?)```", DOCS.read_text(), flags=re.DOTALL)
-    (block,) = [b for b in blocks if b.startswith("# settings.py")]
+    (block,) = [b for b in blocks if b.startswith("# settings.py\n")]
     namespace: dict = {}
     exec(compile(block, str(DOCS), "exec"), namespace)
     return namespace
@@ -53,3 +53,22 @@ def test_docs_settings_snippet():
     adminlte = snippet["ADMINLTE"]
     for key in ("assets_mode", "sidebar_docs_url", "menu", "filters"):
         assert adminlte[key] == settings.ADMINLTE[key], key
+
+
+def test_docs_optional_navigation_block():
+    blocks = re.findall(r"```python\n(.*?)```", DOCS.read_text(), flags=re.DOTALL)
+    (block,) = [b for b in blocks if b.startswith("# settings.py (optional: experimental navigation)")]
+    namespace = docs_settings()
+    base_apps = list(namespace["INSTALLED_APPS"])
+    base_processors = list(namespace["TEMPLATES"][0]["OPTIONS"]["context_processors"])
+    exec(compile(block, str(DOCS), "exec"), namespace)
+
+    apps = list(namespace["INSTALLED_APPS"])
+    assert apps.index("crud_views_experimental") > apps.index("crud_views.apps.CrudViewsConfig")
+    assert len(apps) == len(base_apps) + 1
+    assert namespace["CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION"]
+    processors = list(namespace["TEMPLATES"][0]["OPTIONS"]["context_processors"])
+    assert processors == [*base_processors, "crud_views_adminlte.context_processors.sidebar_navigation"]
+    assert processors.index("crud_views_adminlte.context_processors.sidebar_navigation") > processors.index(
+        "django_adminlte4.context_processors.adminlte"
+    )

@@ -39,7 +39,7 @@ cd example && uv run pytest -n auto   # the demo's tests; manage.py check --fail
 
 `src/crud_views_adminlte/`: `apps.py` (`ready()` registers icons, button classes, label-mode defaults and the stylesheet
 through upstream's hooks), `buttons.py` (AdminLTE class keys), `icons.py` (Bootstrap Icons through upstream's `bi`
-library), `checks.py` (E001 app order; E010-E015 menu entries and the filter pair), `menu.py` (`ViewSetHrefFilter`,
+library), `checks.py` (E001 app order; E010-E015 menu entries and the filter pair; E016-E018 sidebar navigation), `context_processors.py` (optional `sidebar_navigation`: an experimental navigation as the whole sidebar, A21-A23), `menu.py` (`ViewSetHrefFilter`,
 `ViewSetGateFilter`, `VIEWSET_FILTERS`), `templatetags/crud_views_adminlte.py`, `templates/crud_views_adminlte/page.html`
 (`CRUD_VIEWS_EXTENDS`: extends the host's `adminlte/page.html`, overrides `content_header` only),
 `templates/crud_views/tags/breadcrumb.html` (items-only breadcrumb, shadows upstream globally, C1) and one stylesheet.
@@ -54,7 +54,9 @@ Documented in `docs/installation.md`; see `tests/crud_views_adminlte/settings.py
 `ComponentsFileSystemFinder`, `ADMINLTE["assets_mode"] = "static"`, `CRUD_VIEWS_EXTENDS = "crud_views_adminlte/page.html"`,
 `CRISPY_TEMPLATE_PACK = "bootstrap5"`, `CRUD_VIEWS_BREADCRUMB_PREFIX` (A8), `DJANGO_TABLES2_TEMPLATE =
 "crud_views/table/bootstrap5.html"` (A19), `ADMINLTE["filters"] = [*VIEWSET_FILTERS, *DEFAULT_FILTERS]` (A2) and
-`SILENCED_SYSTEM_CHECKS = ["adminlte.W003"]` (A11). The theme app is listed before `crud_views`.
+`SILENCED_SYSTEM_CHECKS = ["adminlte.W003"]` (A11). The theme app is listed before `crud_views`. Optional: `CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION` plus the
+`crud_views_adminlte.context_processors.sidebar_navigation` processor after the host's, and `crud_views_experimental`
+installed (E016-E018).
 
 ## Conventions
 
@@ -62,7 +64,7 @@ Documented in `docs/installation.md`; see `tests/crud_views_adminlte/settings.py
   monkeypatching of crud_views or adminlte-django.
 - **Upstream tracker rule:** every override, theme CSS rule or workaround gets an entry in
   `superpowers/notes/upstream-tracker.md` in the same commit and a `# tracker <ID>` / `{# tracker <ID> #}` comment at the
-  workaround. IDs `C<n>` (django-crud-views, C1-C11), `A<n>` (adminlte-django, A1-A19); the next free ID is the one after
+  workaround. IDs `C<n>` (django-crud-views, C1-C11), `A<n>` (adminlte-django, A1-A23); the next free ID is the one after
 the last in the tracker. Tests named in the tracker guard the copies and host assumptions against upstream drift.
 - Menu `viewset` entries need `text` (C3) and no child or object views (E011, E015); access is `cv_has_access(user)`
   only (C6, C7).

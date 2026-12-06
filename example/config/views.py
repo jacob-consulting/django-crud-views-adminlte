@@ -18,7 +18,8 @@ GROUPS = (
     (
         "python",
         "Registration",
-        "apps.py registers button classes and icons, menu.py the sidebar's ViewSet entries, checks.py their checks.",
+        "apps.py registers button classes and icons, context_processors.py feeds the sidebar from "
+        "config/navigation.py, checks.py checks the setup.",
     ),
     (
         "templates",

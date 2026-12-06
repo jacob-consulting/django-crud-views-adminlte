@@ -57,7 +57,7 @@ no longer feeds it, but it still feeds the top bar (tracker A21).
 
 | Navigation node | Sidebar |
 |---|---|
-| Top-level group | a `header` followed by its children |
+| Top-level group | a `header` followed by its children; the group's own URL is not rendered |
 | Group below the top level | a collapsible treeview; the group's own URL is not rendered |
 | Link or ViewSet node | an entry with its label, URL and icon |
 | Node the user may not open, group left empty | left out (no header without entries) |
@@ -110,6 +110,7 @@ python manage.py check
 | `crud_views_adminlte.E016` | `CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION` is set but `crud_views_experimental` is not installed. |
 | `crud_views_adminlte.E017` | The setting does not name a navigation (`CRUD_VIEWS_NAVS` key or `register_navigation` name). |
 | `crud_views_adminlte.E018` | `sidebar_navigation` is not a template context processor after the host's `adminlte` one. |
+| `crud_views_adminlte.E019` | The navigation has an owner (`Navigation(viewset=...)`): a context processor has no view or root to resolve it from. |
 
 Misconfiguration is an error at startup rather than a `NoReverseMatch` on every page. At runtime an unusable entry is left
 out of the menu.

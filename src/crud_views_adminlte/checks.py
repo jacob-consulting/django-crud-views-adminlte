@@ -176,7 +176,7 @@ def check_sidebar_navigation(app_configs=None, **kwargs) -> list[CheckMessage]:
     from crud_views_experimental.navigation import get_navigation
 
     try:
-        get_navigation(name)
+        navigation = get_navigation(name)
     except (ImproperlyConfigured, ImportError) as exc:
         errors.append(
             Error(
@@ -185,6 +185,17 @@ def check_sidebar_navigation(app_configs=None, **kwargs) -> list[CheckMessage]:
                 id="crud_views_adminlte.E017",
             )
         )
+    else:
+        if navigation.viewset is not None:
+            errors.append(
+                Error(
+                    f"{SETTING} = {name!r} names a navigation with an owner (viewset={navigation.viewset!r}): a "
+                    "context processor has no view or root to resolve the owner from, so every page would raise "
+                    "ImproperlyConfigured.",
+                    hint="Declare the navigation without viewset=; give its nodes viewset= / key= instead.",
+                    id="crud_views_adminlte.E019",
+                )
+            )
     processors = _context_processors()
     if BRIDGE_PROCESSOR not in processors or (
         HOST_PROCESSOR in processors and processors.index(BRIDGE_PROCESSOR) < processors.index(HOST_PROCESSOR)

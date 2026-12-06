@@ -39,25 +39,25 @@ cd example && uv run pytest -n auto   # the demo's tests; manage.py check --fail
 
 `src/crud_views_adminlte/`: `apps.py` (`ready()` registers icons, button classes, label-mode defaults and the stylesheet
 through upstream's hooks), `buttons.py` (AdminLTE class keys), `icons.py` (Bootstrap Icons through upstream's `bi`
-library), `checks.py` (E001 app order; E010-E015 menu entries and the filter pair; E016-E018 sidebar navigation),
+library), `checks.py` (E001 app order; E010-E015 menu entries and the filter pair; E016-E019 sidebar navigation),
 `context_processors.py` (optional `sidebar_navigation`: an experimental navigation as the whole sidebar, A21-A23),
-`menu.py` (`ViewSetHrefFilter`, `ViewSetGateFilter`, `VIEWSET_FILTERS`), `templatetags/crud_views_adminlte.py`, `templates/crud_views_adminlte/page.html`
-(`CRUD_VIEWS_EXTENDS`: extends the host's `adminlte/page.html`, overrides `content_header` only),
+`menu.py` (`ViewSetHrefFilter`, `ViewSetGateFilter`, `VIEWSET_FILTERS`), `templatetags/crud_views_adminlte.py`,
+`templates/crud_views_adminlte/page.html` (`CRUD_VIEWS_EXTENDS`: extends the host's `adminlte/page.html`, overrides `content_header` only),
 `templates/crud_views/tags/breadcrumb.html` (items-only breadcrumb, shadows upstream globally, C1) and one stylesheet.
 `docs/theme_internals.md` lists every override with its tracker ID; `docs/installation.md` holds the settings block, which
 `tests/crud_views_adminlte/test_docs.py` executes and compares with the test settings, so change both together.
 
 ## Host setup (adminlte-django)
 
-Documented in `docs/installation.md`; see `tests/crud_views_adminlte/settings.py` and `example/config/settings.py`: `django_components` before `django_adminlte4` in `INSTALLED_APPS`,
-`APP_DIRS=False` with explicit loaders (filesystem, app_directories, `django_components.template_loader.Loader`), the
+Documented in `docs/installation.md`; see `tests/crud_views_adminlte/settings.py` and `example/config/settings.py`:
+`django_components` before `django_adminlte4` in `INSTALLED_APPS`, `APP_DIRS=False` with explicit loaders (filesystem, app_directories, `django_components.template_loader.Loader`), the
 `component_tags` builtin, the `adminlte` context processor, `COMPONENTS`, `STATICFILES_FINDERS` with
 `ComponentsFileSystemFinder`, `ADMINLTE["assets_mode"] = "static"`, `CRUD_VIEWS_EXTENDS = "crud_views_adminlte/page.html"`,
 `CRISPY_TEMPLATE_PACK = "bootstrap5"`, `CRUD_VIEWS_BREADCRUMB_PREFIX` (A8), `DJANGO_TABLES2_TEMPLATE =
 "crud_views/table/bootstrap5.html"` (A19), `ADMINLTE["filters"] = [*VIEWSET_FILTERS, *DEFAULT_FILTERS]` (A2) and
 `SILENCED_SYSTEM_CHECKS = ["adminlte.W003"]` (A11). The theme app is listed before `crud_views`.
 Optional: `CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION` plus the `crud_views_adminlte.context_processors.sidebar_navigation`
-processor after the host's, and `crud_views_experimental` installed (E016-E018).
+processor after the host's, and `crud_views_experimental` installed (E016-E019).
 
 ## Conventions
 

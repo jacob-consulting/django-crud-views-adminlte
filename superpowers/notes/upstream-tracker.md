@@ -36,7 +36,7 @@ Measured with nox `tests`/`examples` (3.15 x 6.1) against GitHub `main` @ `b6dc4
   German catalogues, canaries (upstream runs Tabler and CoreUI only).
 - Experimental navigation (#423, #425, #428, #430): adopted. The sidebar can be fed by one navigation through the
   optional `sidebar_navigation` processor (A21, A22), the in-page tree and NavBar get class keys and CSS (A23), checks
-  E016-E018 guard the setup, and the demo's main menu is `example/config/navigation.py` (lot tree and NavBar on the lot
+  E016-E019 guard the setup, and the demo's main menu is `example/config/navigation.py` (lot tree and NavBar on the lot
   pages; `dev/acme_example_drift.md` lists the differences from Acme's example). `ADMINLTE["menu"]` hosts are
   unaffected.
 - Status notes: A10 and A14 are moot for a navigation-fed sidebar (upstream drops empty groups, no header without
@@ -146,7 +146,7 @@ Pending pin bumps (the upstream PRs are still open; follow "Pin bump procedure" 
 | A11 | confirmed | `SILENCED_SYSTEM_CHECKS = ["adminlte.W003"]` (settings, documented) |
 | A12 | confirmed (demo) | `example/templates/registration/login.html` |
 | A13 | confirmed (demo) | `example/static/acme/acme.css` (four more components and a working sidebar rule since the browser pass) |
-| A14 | confirmed | none in the theme; the demo gates its Users header with `can` (`example/config/menu.py`); moot for a navigation-fed sidebar (A21: no header without entries) |
+| A14 | confirmed | none in the theme; the demo no longer gates a header (its navigation drops the empty Users group, A21); moot for a navigation-fed sidebar (A21: no header without entries) |
 | A15 | confirmed | container classes in `src/crud_views_adminlte/buttons.py` |
 | A16 | confirmed (demo) | ApexCharts in `example/dashboard/` |
 | A17 | confirmed | `card:title` in `buttons.py` |
@@ -604,14 +604,15 @@ Open items from the browser pass that are not entries here (third party or demo-
   for a user without `auth.view_user`: the "Users" header is rendered.
 - Workaround: none in the theme (the host's `GateFilter` runs after the theme's filters, so no theme filter can see
   the final list); `NavigationTests.test_sections_follow_the_permissions` in `example/dashboard/tests.py` asserts the
-  links, not the headers. The demo (Task 10) gates the one header whose section is a single `can` entry: `{"header":
-  "Users", "can": "auth.view_user"}` in `example/config/menu.py` (the host's `GateFilter` honours `can` on any item);
-  `NavigationTests.test_the_users_header_follows_the_users_permission`. Sections of `viewset` entries cannot repeat
+  links, not the headers. The demo (Task 10) gated the one header whose section is a single `can` entry: `{"header":
+  "Users", "can": "auth.view_user"}` (the host's `GateFilter` honours `can` on any item) in its former
+  `ADMINLTE["menu"]`; it no longer does, because its navigation drops the empty Users group. Sections of `viewset` entries cannot repeat
   their gate on the header; with the seeded roles they are never empty (sam and kim see every section except Users).
 - Proposed upstream fix: after gating, drop a `header` item followed by no visible item before the next header.
 - Verified against: adminlte-django 0.3.3
 - Note (2026-12-06): moot for a sidebar fed by an experimental navigation (A21): a header is emitted only for a
-  group upstream kept, which has at least one entry; still applies to `ADMINLTE["menu"]`.
+  group upstream kept, which has at least one entry; the demo no longer gates a header; still applies to
+  `ADMINLTE["menu"]` users.
 
 ## A15. Every `<fieldset>` is boxed
 
@@ -744,7 +745,7 @@ Open items from the browser pass that are not entries here (third party or demo-
 
 - Status: confirmed · Severity: cosmetic
 - Symptom: upstream's tree defaults (`navigation.css`, django-crud-views `crud_views_experimental`) are visual CSS in
-  `:where()`, sized for a full-width page (2.5rem rows, 1rem text). In AdminLTE's sidebar width they are too loose;
+  `:where()`, sized for a full-width page (2.5rem rows, 1rem text). In the narrow col-lg-3 card where the page renders the tree (not AdminLTE's sidebar) they are too loose;
   Bootstrap's `.list-unstyled` and `.small` also beat the nested indent (upstream #432) and the small-text size, and
   the tree's links need a body colour and a hover background.
 - Minimal repro: render a `Navigation` with `tree.html` and the stock class keys on an AdminLTE page.

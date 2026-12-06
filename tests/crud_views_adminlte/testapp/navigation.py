@@ -42,3 +42,6 @@ icons = Navigation(
         NavNode(id="unknown", label="Unknown", url="/unknown/", icon="no-such-library:icon"),
     ]
 )
+
+# An owned navigation: a context processor has no view or root to resolve the owner from (check E019).
+owned = Navigation(viewset="author", items=[NavNode(id="authors", label="Authors", url="/authors/")])

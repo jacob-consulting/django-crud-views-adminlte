@@ -40,7 +40,7 @@ left out.
 | `context_processors.py` `sidebar_navigation`, `sidebar_items` | an experimental navigation converted to the host's sidebar items, replacing `adminlte_menu_sidebar`; no `aria-current` | A21 |
 | `context_processors.py` `sidebar_items` | host `ActiveFilter`: highlighting by URL path, not ViewSet ancestry | A22 |
 | `buttons.py` `experimental-navigation-*` keys, `crud_views_adminlte.css` `.cv-adminlte-tree*` | tree density, indent, hover in the sidebar width; keys only with `crud_views_experimental` installed | A23 |
-| `checks.py` E016-E018 | sidebar navigation setting, app and processor order | A21 |
+| `checks.py` E016-E019 | sidebar navigation setting, app and processor order | A21 |
 | `settings`: `SILENCED_SYSTEM_CHECKS` | silences the host's `adminlte.W003` | A11 |
 | `buttons.py` `*:container` keys | `border-0 p-0 m-0` on the `<fieldset>` button rows AdminLTE would box | A15 |
 | `buttons.py` `card:title` | `float-none mb-1` | A17 |

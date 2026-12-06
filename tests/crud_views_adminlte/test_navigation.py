@@ -93,7 +93,10 @@ def test_tree_css_styles_theme_classes_only():
 # --------------------------------------------------------------------------- sidebar bridge (tracker A21, A22)
 
 PROCESSOR = "crud_views_adminlte.context_processors.sidebar_navigation"
-NAVS = {name: f"tests.crud_views_adminlte.testapp.navigation.{name}" for name in ("main", "prefix", "escaped", "icons")}
+NAVS = {
+    name: f"tests.crud_views_adminlte.testapp.navigation.{name}"
+    for name in ("main", "prefix", "escaped", "icons", "owned")
+}
 
 
 def templates_with_processor():
@@ -156,6 +159,34 @@ class SidebarBridgeTests(TestCase):
         assert not hasattr(request, "user")
         with override_settings(CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"):
             assert list(sidebar_navigation(request)["adminlte_menu_sidebar"]) == []
+
+    def test_topnav_entry_still_renders_in_the_top_bar(self):
+        """The bridge replaces the sidebar only: an ADMINLTE["menu"] entry flagged topnav stays in the top bar."""
+        adminlte = {
+            **settings.ADMINLTE,
+            "menu": [*settings.ADMINLTE["menu"], {"text": "Handbook", "url": "/handbook/", "topnav": True}],
+        }
+        with bridge(), override_settings(ADMINLTE=adminlte):
+            response = self.get(reverse("shell"), self.admin)
+            bar = lxml.html.fromstring(response.content.decode()).cssselect("nav.app-header")
+        assert [a.get("href") for a in bar[0].cssselect("a") if a.text_content().strip() == "Handbook"] == [
+            "/handbook/"
+        ]
+        assert "/handbook/" not in hrefs(menu(response))
+
+    def test_processor_is_lazy(self):
+        """The navigation is resolved when the value is first used, not when the processor runs."""
+        request = RequestFactory().get("/")
+        request.user = self.admin
+        with (
+            override_settings(CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"),
+            mock.patch("crud_views_experimental.navigation.resolve_navigation") as resolve,
+        ):
+            value = sidebar_navigation(request)["adminlte_menu_sidebar"]
+            resolve.assert_not_called()
+            resolve.return_value = mock.Mock(nodes=[])
+            assert list(value) == []
+            resolve.assert_called_once()
 
     def test_group_becomes_header_and_links_follow(self):
         with bridge():
@@ -276,7 +307,7 @@ def test_sidebar_items_conversion():
 
 
 class SidebarCheckTests(SimpleTestCase):
-    """Checks E016-E018 for the sidebar bridge; silent without the setting."""
+    """Checks E016-E019 for the sidebar bridge; silent without the setting."""
 
     def ids(self):
         from crud_views_adminlte.checks import check_sidebar_navigation
@@ -317,3 +348,7 @@ class SidebarCheckTests(SimpleTestCase):
             TEMPLATES=templates, CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"
         ):
             assert self.ids() == ["crud_views_adminlte.E018"]
+
+    def test_e019_owned_navigation(self):
+        with bridge("owned"):
+            assert self.ids() == ["crud_views_adminlte.E019"]

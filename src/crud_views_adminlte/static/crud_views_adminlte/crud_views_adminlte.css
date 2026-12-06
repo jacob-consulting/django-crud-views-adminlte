@@ -29,7 +29,7 @@
 /* tracker A23: experimental navigation tree (django-crud-views' crud_views_experimental; upstream #430, #432). Upstream
    keeps the tree's visual defaults (2.5rem disclosure column and rows, .5rem 1rem padding, 1rem text, the nested
    indent) in :where(), so these classes win whatever the load order. The tree:* class keys (buttons.py) put them on the
-   wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit AdminLTE's sidebar width. */
+   wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit the page's narrow col-lg-3 card, where the tree renders (not AdminLTE's sidebar). */
 .cv-adminlte-tree { /* tracker A23 */
   font-size: 0.875rem;
 }

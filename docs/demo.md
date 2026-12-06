@@ -34,7 +34,7 @@ sibling checkouts of django-crud-views that local development uses.
 | `admin` | `admin` | Superuser created by `task up`: everything, plus `/admin/` |
 
 The sidebar is not a hand-written menu: `example/config/navigation.py` declares one experimental navigation (crud_views
-`Group`/`Link` nodes), and the theme's `sidebar_navigation` processor hands it to the host's sidebar, gated per user.
+`Navigation`/`NavNode` declarations), and the theme's `sidebar_navigation` processor hands it to the host's sidebar, gated per user.
 The entry for the page you are on is highlighted by URL path, so a nested page such as a lot's batch lights up "Green
 lots". Open a green coffee lot (`/lot/<pk>/detail/`) to see the same navigation used in the page: a NavBar for the
 lot's sibling views and a tree of its batches and sessions, which collapses below the `lg` breakpoint.

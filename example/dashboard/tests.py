@@ -636,7 +636,7 @@ def _grant(user, *codenames):
 
 
 class NavigationTests(TestCase):
-    """The sidebar (adminlte-django's menu, config/menu.py): the dashboard link, then one header per section."""
+    """The sidebar (experimental navigation, config/navigation.py): the dashboard link, then one header per section."""
 
     def setUp(self):
         self.user = User.objects.create_user("navi")
@@ -703,7 +703,6 @@ class NavigationTests(TestCase):
         self.assertIn("/theming/", self.links(menu))
 
     def test_sections_follow_the_permissions(self):
-        # tracker A14: a section header stays when every entry under it is hidden, so the links are asserted
         menu = self.sidebar(reverse("dashboard:index"))
         for href in ("/product/", "/category/", "/lot/", "/batch/", "/shipment/", "/users/"):
             self.assertNotIn(href, self.links(menu))
@@ -713,8 +712,8 @@ class NavigationTests(TestCase):
         self.assertIn("/shipment/", self.links(menu))
         self.assertNotIn("/lot/", self.links(menu))
 
-    def test_the_users_header_follows_the_users_permission(self):
-        # tracker A14: the host keeps a header whose entries are all hidden; the demo gates the header itself
+    def test_users_section_hidden_without_permission(self):
+        # upstream drops a group whose only entry is denied, so the Users header needs no gate of its own
         self.assertNotIn("Users", self.headers(self.sidebar(reverse("dashboard:index"))))
         _grant(self.user, "auth.view_user")
         menu = self.sidebar(reverse("dashboard:index"))
@@ -909,7 +908,7 @@ class IconVocabularyTests(SimpleTestCase):
         """Every icon value the example's code names, as (where, value): views, property groups, workflow, models,
         courier events and the sidebar menu."""
         from catalog.models import Product
-        from config.menu import MENU
+        from config.navigation import main as navigation
         from crud_views.lib.viewset import _REGISTRY
         from shipping.courier import EVENT_PLAN
 
@@ -950,10 +949,14 @@ class IconVocabularyTests(SimpleTestCase):
                         )
         for description, _location, _hours, icon in EVENT_PLAN:
             used.append((f"courier event {description}", icon))
-        # the sidebar takes CSS classes (config.icons.icon_class): "bi bi-<name>" back to the library's name
-        for entry in MENU:
-            if entry.get("icon"):
-                used.append((f"menu {entry['text']}", "bi:" + entry["icon"].removeprefix("bi bi-")))
+
+        def walk_nodes(nodes):
+            for node in nodes:
+                if node.icon:
+                    used.append((f"navigation {node.id}", settings.CRUD_VIEWS_ICONS[node.icon]))
+                walk_nodes(node.children or [])
+
+        walk_nodes(navigation.items)
         return [(where, value) for where, value in used if value]
 
     def test_every_icon_used_in_code_resolves(self):

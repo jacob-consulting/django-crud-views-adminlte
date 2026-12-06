@@ -7,7 +7,7 @@ cupping sessions with score formsets, roast batches and shipments from a fake co
 "Show code" panel, and `/theming/` shows how the theme is built.
 
 The app code never imports the theme: it is a plain django-crud-views project with `crud_views_adminlte` in
-`INSTALLED_APPS`, a sidebar in `ADMINLTE["menu"]` (`example/config/menu.py`) that uses `viewset` entries, and the brand
+`INSTALLED_APPS`, a sidebar from an experimental navigation (`example/config/navigation.py`), and the brand
 (sienna `#a0522d`) in `example/static/acme/acme.css`, the one place the host's compiled stylesheet needs a rule per
 component (tracker A13).
 

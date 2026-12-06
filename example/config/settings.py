@@ -17,7 +17,6 @@ from django_adminlte4.conf import DEFAULT_FILTERS
 
 from config.icons import ACME_ICONS
 from config.login_required import MIDDLEWARE_PATH as LOGIN_REQUIRED_MIDDLEWARE
-from config.menu import MENU
 from crud_views_adminlte.menu import VIEWSET_FILTERS
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -60,6 +59,7 @@ INSTALLED_APPS = [
     # The theme overrides crud_views and crud_views_object_detail templates, so it must come before both.
     "crud_views_adminlte",
     "crud_views.apps.CrudViewsConfig",
+    "crud_views_experimental",
     "crud_views_object_detail",
     "crud_views_workflow.apps.CrudViewsWorkflowConfig",
     "crud_views_polymorphic.apps.CrudViewsPolymorphicConfig",
@@ -100,6 +100,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "django_adminlte4.context_processors.adminlte",
+                "crud_views_adminlte.context_processors.sidebar_navigation",
             ],
             "loaders": [
                 "django.template.loaders.filesystem.Loader",
@@ -211,7 +212,8 @@ ADMINLTE = {
     "footer_left": "&copy; Acme Roasters. A demo of django-crud-views-adminlte.",
     "footer_right": "Demo data only",
     "navbar_search": False,
-    "menu": MENU,
+    # the sidebar is the experimental navigation "main" (config/navigation.py), fed in by the theme's processor
+    "menu": [],
     # The theme's ViewSet filters before the host's (tracker A2; check crud_views_adminlte.E013).
     "filters": [*VIEWSET_FILTERS, *DEFAULT_FILTERS],
 }
@@ -225,6 +227,9 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRUD_VIEWS_EXTENDS = "project/crud_views.html"  # extends crud_views_adminlte/page.html, adds "Show code"
 # Semantic icon names (config/icons.py): crud_views maps them to the Bootstrap Icons library ("bi").
 CRUD_VIEWS_ICONS = {key: f"bi:{name}" for key, name in ACME_ICONS.items()}
+# The main menu, declared in config/navigation.py and rendered as the sidebar by the theme's processor.
+CRUD_VIEWS_NAVS = {"main": "config.navigation.main"}
+CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION = "main"
 # The theme replaces the host's auto-derived breadcrumb on crud_views pages, so Home comes from here (tracker A8);
 # the dashboard, a host page, keeps the host's own Home.
 CRUD_VIEWS_BREADCRUMB_PREFIX = [{"title": "Home", "url_name": "dashboard:index"}]  # tracker A8

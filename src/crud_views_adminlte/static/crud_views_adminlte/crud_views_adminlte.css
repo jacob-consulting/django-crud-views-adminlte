@@ -30,7 +30,7 @@
    keeps the tree's visual defaults (2.5rem disclosure column and rows, .5rem 1rem padding, 1rem text, the nested
    indent) in :where(), so these classes win whatever the load order. The tree:* class keys (buttons.py) put them on the
    wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit AdminLTE's sidebar width. */
-.cv-adminlte-tree {
+.cv-adminlte-tree { /* tracker A23 */
   font-size: 0.875rem;
 }
 
@@ -44,13 +44,13 @@
   margin-inline-start: 1rem;
 }
 
-.cv-adminlte-tree-item {
+.cv-adminlte-tree-item { /* tracker A23 */
   grid-template-columns: 1.75rem minmax(0, 1fr);
   column-gap: 0.25rem;
   align-items: center;
 }
 
-.cv-adminlte-tree-row {
+.cv-adminlte-tree-row { /* tracker A23 */
   min-block-size: 2rem;
   padding: 0.25rem 0.5rem;
 }
@@ -68,7 +68,7 @@ a.cv-adminlte-tree-row:not([aria-current]) {
   color: var(--bs-body-color);
 }
 
-a.cv-adminlte-tree-row:not([aria-current]):hover {
+a.cv-adminlte-tree-row:not([aria-current]):hover { /* tracker A23 */
   background-color: var(--bs-tertiary-bg);
 }
 

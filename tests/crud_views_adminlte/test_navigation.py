@@ -20,8 +20,8 @@ PREFIX = "experimental-navigation-"
 KEYS = [key for key in ADMINLTE_BUTTON_CLASSES if key.startswith(PREFIX)]
 CSS = Path(crud_views_adminlte.__file__).parent / "static" / "crud_views_adminlte" / "crud_views_adminlte.css"
 # Every experimental-navigation-* key upstream registers (crud_views_experimental/apps.py): 10 top, 8 tree.
-TOP = "wrapper list item link dropdown-link link-active link-section toggle group dropdown".split()  # noqa: SIM905
-TREE = "wrapper list item link link-active link-section toggle group".split()  # noqa: SIM905
+TOP = ["wrapper", "list", "item", "link", "dropdown-link", "link-active", "link-section", "toggle", "group", "dropdown"]
+TREE = ["wrapper", "list", "item", "link", "link-active", "link-section", "toggle", "group"]
 UPSTREAM_KEYS = {f"{PREFIX}top:{name}" for name in TOP} | {f"{PREFIX}tree:{name}" for name in TREE}
 
 
@@ -73,5 +73,11 @@ def test_tree_css_styles_theme_classes_only():
     assert tree
     for selector in tree:
         assert ".cv-adminlte-tree" in selector, selector
+    # every tree rule carries a tracker comment: on its own line or in the comment right above it
+    lines = css.splitlines()
+    for number, line in enumerate(lines):
+        if "{" in line and ".cv-adminlte-tree" in line.split("{")[0]:
+            above = "\n".join(lines[max(0, number - 6) : number])
+            assert "tracker A23" in line or (above.rstrip().endswith("*/") and "tracker A23" in above), line
     assert "var(--bs-tertiary-bg)" in css
     assert "--cui-" not in css

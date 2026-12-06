@@ -544,6 +544,13 @@ class ShowCodeTests(TestCase):
         self.assertNotIn("sales/seed.py", labels)
         self.assertFalse([label for label in labels if "/tests" in label])
 
+    def test_code_panel_shows_the_lot_tree_declaration(self):
+        from config.showcode import collect_sources_for_app
+
+        labels = [s.label for s in collect_sources_for_app("roastery")]
+        self.assertIn("roastery/navigation.py", labels)
+        self.assertLess(labels.index("roastery/navigation.py"), labels.index("roastery/views.py"))
+
     def test_code_panel_only_for_example_apps(self):
         from config.showcode import collect_app_sources, collect_sources_for_app
 
@@ -892,6 +899,18 @@ class IconVocabularyTests(SimpleTestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_every_icon_named_in_templates_is_semantic(self):
+        from config.icons import ACME_ICONS
+
+        root = Path(settings.BASE_DIR)
+        named = {
+            (str(path.relative_to(root)), name)
+            for path in root.rglob("*.html")
+            for name in re.findall(r"\{%\s*cv_icon\s+[\"']([^\"']+)[\"']", path.read_text(encoding="utf-8"))
+        }
+        self.assertTrue(named)
+        self.assertEqual(sorted((where, name) for where, name in named if name not in ACME_ICONS), [])
+
     def test_every_semantic_name_has_an_icon(self):
         from config.icons import ACME_ICONS
         from crud_views.lib.icons import resolve_icon
@@ -1076,6 +1095,9 @@ class AdminltePagesTests(TestCase):
         ]
         self.assertEqual(missing, [])
         self.assertIn("showcaseitem-list", reached)
+        # roast batches nested under their lot, reached through the lot's NavBar and lot tree
+        for key in ("list", "detail", "update", "create"):
+            self.assertIn(f"lotbatch-{key}", reached)
 
     def test_every_page_has_no_data_coreui(self):
         # an attribute inside a tag; the theming page and the code panel show source text

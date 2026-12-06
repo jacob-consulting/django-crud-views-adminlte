@@ -59,7 +59,8 @@ ADMINLTE_BUTTON_CLASSES: dict[str, str | None] = {
     "list:secondary": "btn btn-sm btn-outline-secondary",
     "list:tertiary": "btn btn-sm btn-outline-secondary",
     "list:danger": "btn btn-sm btn-outline-danger",
-    "card:primary": "btn btn-sm btn-primary",
+    # upstream #466 (phase 07.3, not yet on main): the lead card action is an outline; theme-owned value
+    "card:primary": "btn btn-sm btn-outline-primary",
     "card:secondary": "btn btn-sm btn-outline-secondary",
     "card:tertiary": "btn btn-sm btn-outline-secondary",
     "card:danger": "btn btn-sm btn-outline-danger",
@@ -199,7 +200,7 @@ ADMINLTE_BUTTON_CLASSES: dict[str, str | None] = {
     "list:secondary:icon": "btn btn-sm btn-outline-secondary px-2",
     "list:tertiary:icon": "btn btn-sm btn-outline-secondary px-2",
     "list:danger:icon": "btn btn-sm btn-outline-danger px-2",
-    "card:primary:icon": "btn btn-sm btn-primary px-2",
+    "card:primary:icon": "btn btn-sm btn-outline-primary px-2",
     "card:secondary:icon": "btn btn-sm btn-outline-secondary px-2",
     "card:tertiary:icon": "btn btn-sm btn-outline-secondary px-2",
     "card:danger:icon": "btn btn-sm btn-outline-danger px-2",

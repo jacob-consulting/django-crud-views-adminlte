@@ -27,13 +27,13 @@ from crud_views.lib.views import (
     CreateViewPermissionRequired,
     DeleteViewPermissionRequired,
     DetailViewPermissionRequired,
+    ListViewFilterFormHelper,
     ListViewPermissionRequired,
     ListViewTableFilterMixin,
     ListViewTableMixin,
     MessageMixin,
     UpdateViewPermissionRequired,
 )
-from crud_views.lib.views.list import ListViewFilterFormHelper
 from crud_views.lib.viewset import ViewSet
 from django import forms
 

@@ -8,7 +8,7 @@ Rule: every override, theme CSS rule or workaround gets an entry here in the sam
 `{# tracker <ID> #}` comment at the workaround. IDs: `C<n>` for django-crud-views findings, `A<n>` for
 adminlte-django findings.
 
-Reference commits: django-crud-views `95e3fb3377788fe8a951836a9845281e81a8952d` (last checked; since 2026-11-23 nox
+Reference commits: django-crud-views `b6dc4f10` (last checked 2026-12-06; since 2026-11-23 nox
 and CI test against django-crud-views `main`, no pin), adminlte-django
 0.3.3 (PyPI `adminlte-django`; not the unrelated `django-adminlte4`).
 
@@ -16,6 +16,25 @@ Status: **anticipated** (found by reading the code, not yet hit), **confirmed** 
 problem was reproduced), **filed** (issue number), **done** (fixed upstream and adopted here).
 
 Severity: **blocker**, **annoyance**, **cosmetic**.
+
+## Sync to b6dc4f10 (2026-12-06)
+
+Measured with nox `tests`/`examples` (3.15 x 6.1) against GitHub `main` @ `b6dc4f10`.
+
+- #457 renamed `OrderedUpDownPermissionRequired` to `OrderedDownViewPermissionRequired`, no alias. Adopted in the demo
+  (`example/catalog/views.py`); no theme code touched it.
+- #442/#438: `ListViewFilterFormHelper` is public from `crud_views.lib.views`. The demo's six imports moved from
+  `crud_views.lib.views.list`. The theme's own upstream imports (`ViewSet`, `crud_views.lib.exceptions`, `resolve_icon`,
+  `get_libraries`, `register_*`) are on upstream's public lists; the test-only `_REGISTRY` use stays.
+- #466 (phase 07.3, on branch `gsd/phase-07.3-...`, not yet on `main`): adopted ahead of merge. `card:primary` and
+  `card:primary:icon` are `btn btn-sm btn-outline-primary` (the lead card action is an outline, as `list:primary`).
+  **Re-check at the next sync** against the value that lands on `main`. Guard:
+  `test_card_lead_action_is_an_outline` (`tests/crud_views_adminlte/test_theme.py`).
+- Breadcrumbs (#419 stage 4): denied crumbs come with `url=None`; the C1 copy already renders those as text. C1-C11
+  unaffected (no change to the files they name).
+- No action: W352/W357 split, removed `crud_views/shared/config.html`, W111 (the theme's page passes), raised floors,
+  German catalogues, canaries (upstream runs Tabler and CoreUI only).
+- Experimental navigation (#423, #425, #428, #430): not supported yet; entries follow with the navigation support.
 
 ## 2026-11-23: CI, Codecov and Read the Docs
 

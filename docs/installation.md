@@ -162,7 +162,7 @@ python manage.py check --fail-level WARNING
 |---|---|---|
 | `crud_views_adminlte.E001` | Error | `crud_views_adminlte` is listed after `crud_views` or `crud_views_object_detail`. |
 | `crud_views_adminlte.E010`-`E015` | Error | A `viewset` menu entry or the filter list is wrong; see [Menu](menu.md#system-checks). |
-| `crud_views_adminlte.E016`-`E018` | Error | The sidebar navigation setting is unusable; see [Menu](menu.md#system-checks). |
+| `crud_views_adminlte.E016`-`E019` | Error | The sidebar navigation setting is unusable; see [Menu](menu.md#system-checks). |
 
 ## Your own page layer
 

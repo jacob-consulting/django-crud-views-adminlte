@@ -1,19 +1,24 @@
-"""Experimental navigation (django-crud-views' crud_views_experimental app) under the AdminLTE theme: class keys and
-the tree CSS (tracker A23)."""
+"""Experimental navigation (django-crud-views' crud_views_experimental app) under the AdminLTE theme: class keys, the
+tree CSS (tracker A23) and the sidebar bridge (tracker A21, A22)."""
 
+import copy
 import re
 from pathlib import Path
 
 import lxml.html
 import pytest
 from crud_views.lib.button_classes import get_button_classes
-from crud_views_experimental.navigation import Navigation, NavigationContext, NavNode
+from crud_views_experimental.navigation import Navigation, NavigationContext, NavNode, ResolvedNode
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import RequestFactory
-from django.urls import resolve
+from django.contrib.auth.models import Permission
+from django.test import RequestFactory, TestCase, override_settings
+from django.urls import resolve, reverse
 
 import crud_views_adminlte
 from crud_views_adminlte.buttons import ADMINLTE_BUTTON_CLASSES, theme_button_classes
+from crud_views_adminlte.context_processors import sidebar_items, sidebar_navigation
+from tests.crud_views_adminlte.testapp.models import Author
 from tests.crud_views_adminlte.testapp.views import cv_author
 
 PREFIX = "experimental-navigation-"
@@ -81,3 +86,182 @@ def test_tree_css_styles_theme_classes_only():
             assert "tracker A23" in line or (above.rstrip().endswith("*/") and "tracker A23" in above), line
     assert "var(--bs-tertiary-bg)" in css
     assert "--cui-" not in css
+
+
+# --------------------------------------------------------------------------- sidebar bridge (tracker A21, A22)
+
+PROCESSOR = "crud_views_adminlte.context_processors.sidebar_navigation"
+NAVS = {name: f"tests.crud_views_adminlte.testapp.navigation.{name}" for name in ("main", "prefix", "escaped", "icons")}
+
+
+def templates_with_processor():
+    """The test settings' TEMPLATES with the theme's processor after the host's (the global settings leave it out)."""
+    templates = copy.deepcopy(settings.TEMPLATES)
+    processors = templates[0]["OPTIONS"]["context_processors"]
+    assert processors[-1] == "django_adminlte4.context_processors.adminlte"
+    processors.append(PROCESSOR)
+    return templates
+
+
+def bridge(navigation="main"):
+    return override_settings(
+        TEMPLATES=templates_with_processor(), CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION=navigation
+    )
+
+
+def menu(response):
+    assert response.status_code == 200
+    (element,) = lxml.html.fromstring(response.content.decode()).cssselect(".sidebar-menu")
+    return element
+
+
+def hrefs(element):
+    return [a.get("href") for a in element.cssselect("a.nav-link") if a.get("href") != "#"]
+
+
+def active_hrefs(element):
+    return [a.get("href") for a in element.cssselect("a.nav-link") if "active" in a.classes and a.get("href") != "#"]
+
+
+class SidebarBridgeTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = get_user_model().objects.create_superuser("admin", "admin@example.com", "admin")
+        cls.author = Author.objects.create(name="Ursula Le Guin")
+
+    def make_user(self, *codenames):
+        user = get_user_model().objects.create_user("-".join(codenames) or "nobody", password="demo")
+        user.user_permissions.set(Permission.objects.filter(codename__in=codenames))
+        return user
+
+    def get(self, path, user=None):
+        if user is not None:
+            self.client.force_login(user)
+        return self.client.get(path)
+
+    def test_processor_is_a_noop_without_setting(self):
+        """Review Focus 2: the host's ADMINLTE["menu"] sidebar, with and without the processor listed."""
+        host = hrefs(menu(self.get(reverse("author-list"), self.admin)))
+        assert host == [reverse("dashboard:index"), reverse("author-list")]
+        with override_settings(TEMPLATES=templates_with_processor(), CRUD_VIEWS_NAVS=NAVS):
+            assert hrefs(menu(self.get(reverse("author-list")))) == host
+        request = RequestFactory().get("/")
+        with override_settings(CRUD_VIEWS_NAVS=NAVS):
+            assert sidebar_navigation(request) == {}
+
+    def test_group_becomes_header_and_links_follow(self):
+        with bridge():
+            element = menu(self.get(reverse("shell"), self.admin))
+        items = element.xpath("./li")
+        assert [li.text_content().split() for li in items] == [
+            ["Library"],
+            ["Authors"],
+            ["More", "New", "author"],
+            ["Card", "authors"],
+        ]
+        assert "nav-header" in items[0].classes
+        assert hrefs(element) == [reverse("author-list"), reverse("author-create"), reverse("card_author-card")]
+
+    def test_nested_group_becomes_treeview(self):
+        with bridge():
+            element = menu(self.get(reverse("shell"), self.admin))
+        (treeview,) = element.cssselect("li > ul.nav-treeview")
+        (parent,) = treeview.getparent().cssselect(":scope > a.nav-link")
+        assert parent.get("href") == "#"
+        assert "More" in parent.text_content()
+        assert parent.cssselect("i.nav-icon.bi.bi-three-dots")
+        assert hrefs(treeview) == [reverse("author-create")]
+
+    def test_current_page_link_is_active(self):
+        with bridge():
+            element = menu(self.get(reverse("card_author-card"), self.admin))
+        assert active_hrefs(element) == [reverse("card_author-card")]
+        with bridge():
+            element = menu(self.get(reverse("author-create"), self.admin))
+        # the list entry too: /author/create/ is under /author/ (tracker A22, path-prefix rule)
+        assert active_hrefs(element) == [reverse("author-list"), reverse("author-create")]
+        (treeview_item,) = element.cssselect("li.menu-open")  # the parent of an active child is opened
+        assert treeview_item.cssselect("ul.nav-treeview")
+
+    def test_prefix_highlight_marks_detail_page(self):
+        with bridge():
+            element = menu(self.get(reverse("author-detail", kwargs={"pk": self.author.pk}), self.admin))
+        assert active_hrefs(element) == [reverse("author-list")]
+
+    def test_prefix_highlight_is_path_segment_based(self):
+        """Review Focus 3: /auth/ is a string prefix of /author/1/detail/, not a path prefix."""
+        with bridge("prefix"):
+            element = menu(self.get(reverse("author-detail", kwargs={"pk": self.author.pk}), self.admin))
+        assert hrefs(element) == ["/auth/", reverse("author-list")]
+        assert active_hrefs(element) == [reverse("author-list")]
+
+    def test_denied_node_is_left_out(self):
+        """No view permission: the Authors list is left out, the create link the user may open stays."""
+        with bridge():
+            element = menu(self.get(reverse("shell"), self.make_user("add_author")))
+        assert hrefs(element) == [reverse("author-create")]
+        assert [li.text_content().strip() for li in element.cssselect("li.nav-header")] == ["Library"]
+
+    def test_sidebar_empty_when_everything_denied(self):
+        """Review Focus 1: anonymous and permissionless users get an empty sidebar, no stray header."""
+        for user in (None, self.make_user()):
+            with self.subTest(user=user), bridge():
+                self.client.logout()
+                element = menu(self.get(reverse("shell"), user))
+                assert not element.cssselect("li.nav-header")
+                assert not element.cssselect("a")
+
+    def test_labels_are_escaped(self):
+        """Review Focus 4."""
+        with bridge("escaped"):
+            response = self.get(reverse("shell"), self.admin)
+        element = menu(response)
+        assert not element.cssselect("b")
+        html = lxml.html.tostring(element, encoding="unicode")
+        assert html.count("A &amp; &lt;b&gt;") == 2
+
+    def test_unresolvable_icon_falls_back(self):
+        """Review Focus 5: an icon with no CSS class form renders with the host's fallback icon."""
+        with bridge("icons"):
+            element = menu(self.get(reverse("shell"), self.admin))
+        (link,) = element.cssselect('a.nav-link[href="/unknown/"]')
+        (icon,) = link.cssselect("i.nav-icon")
+        assert icon.classes == {"nav-icon", "bi", "bi-circle"}
+
+    def test_icon_classes(self):
+        with bridge("icons"):
+            element = menu(self.get(reverse("shell"), self.admin))
+        (star,) = element.cssselect('a.nav-link[href="/star/"]')
+        assert star.cssselect("i.nav-icon.bi.bi-star")
+        (authors,) = element.cssselect(f'a.nav-link[href="{reverse("author-list")}"]')
+        assert authors.cssselect("i.nav-icon.bi.bi-person-badge")  # the ViewSet's icon_header
+
+
+def node(**kwargs):
+    return ResolvedNode(**{"id": kwargs.get("label", "n"), **kwargs})
+
+
+def test_sidebar_items_conversion():
+    """Pure conversion: each of upstream's three activity fields marks a link; a group's own URL is not rendered."""
+    from crud_views_experimental.navigation import ResolvedNavigation
+
+    nodes = [
+        node(label="Top", url="/top/", children=[node(label="Active", url="/a/", active=True)]),
+        node(label="Section", url="/s/", active_ancestor=True),
+        node(label="Current", url="/c/", current_page=True),
+        node(label="Plain", url="/p/", icon="bi:star"),
+        node(label="Group", children=[node(label="Deep", url="/d/")]),
+    ]
+    result = ResolvedNavigation(name="t", label="t", nodes=nodes, template="", node_content_template="")
+    items = sidebar_items(result, RequestFactory().get("/elsewhere/"))
+    assert items[0] == {"header": "Top"}
+    assert items[1] == {"text": "Active", "href": "/a/", "active": True}
+    assert items[2]["active"] is True and items[3]["active"] is True
+    assert items[4] == {"text": "Plain", "href": "/p/", "icon": "bi bi-star", "active": False}
+    assert items[5] == {"header": "Group"}
+    assert items[6] == {"text": "Deep", "href": "/d/", "active": False}
+    nested = [node(label="G", children=[node(label="Sub", children=[node(label="Leaf", url="/l/")])])]
+    result.nodes = nested
+    (_, submenu) = sidebar_items(result, RequestFactory().get("/l/"))
+    assert submenu["text"] == "Sub" and submenu["active"] is True
+    assert submenu["submenu"] == [{"text": "Leaf", "href": "/l/", "active": True}]

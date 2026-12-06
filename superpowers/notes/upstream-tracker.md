@@ -687,7 +687,9 @@ Open items from the browser pass that are not entries here (third party or demo-
 - Workaround: `src/crud_views_adminlte/context_processors.py` (`sidebar_navigation`, listed after the host's
   processor) replaces `adminlte_menu_sidebar` with the navigation converted to the host's item dicts (top-level group
   → `header`, deeper group → treeview `submenu`, link → `text`/`href`/`icon`; a group's own URL is not rendered; no
-  `aria-current`). Guarded by `SidebarBridgeTests` in `tests/crud_views_adminlte/test_navigation.py`.
+  `aria-current`). An unprefixed icon value is a raw CSS class (C4), so only values with no class form (unknown
+  library prefix, non-font renderer) get the host's fallback icon. A request without a `user` gets an empty sidebar
+  (as `ViewSetGateFilter`). Guarded by `SidebarBridgeTests` in `tests/crud_views_adminlte/test_navigation.py`.
 - Proposed upstream fix: a documented hook for the sidebar source (a callable setting returning items), and
   `aria-current="page"` on the active link in `menu-item.html`.
 - Verified against: adminlte-django 0.3.3, django-crud-views `b6dc4f10`

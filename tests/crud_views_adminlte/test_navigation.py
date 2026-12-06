@@ -149,6 +149,12 @@ class SidebarBridgeTests(TestCase):
         with override_settings(CRUD_VIEWS_NAVS=NAVS):
             assert sidebar_navigation(request) == {}
 
+    def test_request_without_user_gets_empty_sidebar(self):
+        request = RequestFactory().get("/")
+        assert not hasattr(request, "user")
+        with override_settings(CRUD_VIEWS_NAVS=NAVS, CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION="main"):
+            assert list(sidebar_navigation(request)["adminlte_menu_sidebar"]) == []
+
     def test_group_becomes_header_and_links_follow(self):
         with bridge():
             element = menu(self.get(reverse("shell"), self.admin))
@@ -261,7 +267,7 @@ def test_sidebar_items_conversion():
     assert items[5] == {"header": "Group"}
     assert items[6] == {"text": "Deep", "href": "/d/", "active": False}
     nested = [node(label="G", children=[node(label="Sub", children=[node(label="Leaf", url="/l/")])])]
-    result.nodes = nested
-    (_, submenu) = sidebar_items(result, RequestFactory().get("/l/"))
+    nested_result = ResolvedNavigation(name="n", label="n", nodes=nested, template="", node_content_template="")
+    (_, submenu) = sidebar_items(nested_result, RequestFactory().get("/l/"))
     assert submenu["text"] == "Sub" and submenu["active"] is True
     assert submenu["submenu"] == [{"text": "Leaf", "href": "/l/", "active": True}]

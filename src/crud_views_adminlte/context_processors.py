@@ -42,7 +42,7 @@ Item = dict[str, Any]
 SETTING = "CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION"
 
 
-def _link(node) -> Item:
+def _base_item(node) -> Item:
     item: Item = {"text": node.label}
     icon = icon_class(node.icon)
     if icon is not None:
@@ -52,7 +52,7 @@ def _link(node) -> Item:
 
 def _entry(node) -> Item:
     """A node below the top level: a treeview for a group, a link otherwise."""
-    item = _link(node)
+    item = _base_item(node)
     if node.children:
         item["submenu"] = [_entry(child) for child in node.children]
         if node.active or node.active_ancestor:
@@ -90,6 +90,11 @@ def sidebar_navigation(request) -> dict[str, Any]:
 
     def build() -> list[Item]:
         from crud_views_experimental.navigation import NavigationContext, resolve_navigation
+
+        # A request without a user (no AuthenticationMiddleware, a template rendered outside the request cycle) gets
+        # an empty sidebar: upstream's link check reads request.user. Same rule as ViewSetGateFilter (menu.py).
+        if not hasattr(request, "user"):
+            return []
 
         return sidebar_items(resolve_navigation(name, NavigationContext(request=request)), request)
 

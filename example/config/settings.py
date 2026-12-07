@@ -210,7 +210,14 @@ ADMINLTE = {
     "logo_img_alt": "Acme Roasters",
     # tracker A3: host defaults that leak into every project, overridden here
     "sidebar_docs_url": "",
-    "footer_left": "&copy; Acme Roasters. A demo of django-crud-views-adminlte.",
+    # The django-crud-views links go left: footer_right is hidden below the sm breakpoint.
+    "footer_left": (
+        "&copy; Acme Roasters. A demo of django-crud-views-adminlte."
+        ' &middot; <a href="https://django-crud-views.readthedocs.io/" class="text-reset" target="_blank"'
+        ' rel="noopener"><i class="bi bi-book" aria-hidden="true"></i> Docs</a>'
+        ' &middot; <a href="https://github.com/jacob-consulting/django-crud-views" class="text-reset" target="_blank"'
+        ' rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>'
+    ),
     "footer_right": "Demo data only",
     "navbar_search": False,
     # the sidebar is the experimental navigation "main" (config/navigation.py), fed in by the theme's processor

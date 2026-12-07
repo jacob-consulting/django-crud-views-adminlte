@@ -52,6 +52,25 @@ class DashboardTests(TestCase):
         response = self.client.get(reverse("dashboard:index"))
         self.assertNotContains(response, reverse("dashboard:users"))
 
+    def test_footer_links_to_django_crud_views(self):
+        html = self.client.get(reverse("dashboard:index")).content.decode()
+        footer = re.search(r"<footer.*?</footer>", html, re.S).group(0)
+        for url in (
+            "https://django-crud-views.readthedocs.io/",
+            "https://github.com/jacob-consulting/django-crud-views",
+        ):
+            self.assertRegex(footer, rf'<a href="{re.escape(url)}"[^>]*target="_blank" rel="noopener"')
+        self.assertIn("Demo data only", footer)  # footer_right stays
+        self.assertIn('<i class="bi bi-book" aria-hidden="true"></i>', footer)
+        self.assertIn('<i class="bi bi-github" aria-hidden="true"></i>', footer)
+        # The links are in footer_left: footer_right is hidden below the sm breakpoint.
+        right = re.search(r'<div class="float-end d-none d-sm-inline">.*?</div>', footer, re.S).group(0)
+        self.assertNotIn("readthedocs", right)
+        # Not link-secondary: Bootstrap keeps it a fixed grey, too faint on the dark footer.
+        # The links inherit the footer's text colour instead.
+        self.assertNotIn("link-secondary", footer)
+        self.assertEqual(footer.count('class="text-reset" target="_blank"'), 2)
+
 
 class DemoAccountTests(TestCase):
     def test_seed_creates_demo_accounts(self):

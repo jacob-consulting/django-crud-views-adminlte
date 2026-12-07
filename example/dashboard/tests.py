@@ -544,6 +544,13 @@ class ShowCodeTests(TestCase):
         self.assertNotIn("sales/seed.py", labels)
         self.assertFalse([label for label in labels if "/tests" in label])
 
+    def test_code_panel_shows_the_lot_tree_declaration(self):
+        from config.showcode import collect_sources_for_app
+
+        labels = [s.label for s in collect_sources_for_app("roastery")]
+        self.assertIn("roastery/navigation.py", labels)
+        self.assertLess(labels.index("roastery/navigation.py"), labels.index("roastery/views.py"))
+
     def test_code_panel_only_for_example_apps(self):
         from config.showcode import collect_app_sources, collect_sources_for_app
 
@@ -636,7 +643,7 @@ def _grant(user, *codenames):
 
 
 class NavigationTests(TestCase):
-    """The sidebar (adminlte-django's menu, config/menu.py): the dashboard link, then one header per section."""
+    """The sidebar (experimental navigation, config/navigation.py): the dashboard link, then one header per section."""
 
     def setUp(self):
         self.user = User.objects.create_user("navi")
@@ -703,7 +710,6 @@ class NavigationTests(TestCase):
         self.assertIn("/theming/", self.links(menu))
 
     def test_sections_follow_the_permissions(self):
-        # tracker A14: a section header stays when every entry under it is hidden, so the links are asserted
         menu = self.sidebar(reverse("dashboard:index"))
         for href in ("/product/", "/category/", "/lot/", "/batch/", "/shipment/", "/users/"):
             self.assertNotIn(href, self.links(menu))
@@ -713,8 +719,8 @@ class NavigationTests(TestCase):
         self.assertIn("/shipment/", self.links(menu))
         self.assertNotIn("/lot/", self.links(menu))
 
-    def test_the_users_header_follows_the_users_permission(self):
-        # tracker A14: the host keeps a header whose entries are all hidden; the demo gates the header itself
+    def test_users_section_hidden_without_permission(self):
+        # upstream drops a group whose only entry is denied, so the Users header needs no gate of its own
         self.assertNotIn("Users", self.headers(self.sidebar(reverse("dashboard:index"))))
         _grant(self.user, "auth.view_user")
         menu = self.sidebar(reverse("dashboard:index"))
@@ -893,6 +899,18 @@ class IconVocabularyTests(SimpleTestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_every_icon_named_in_templates_is_semantic(self):
+        from config.icons import ACME_ICONS
+
+        root = Path(settings.BASE_DIR)
+        named = {
+            (str(path.relative_to(root)), name)
+            for path in root.rglob("*.html")
+            for name in re.findall(r"\{%\s*cv_icon\s+[\"']([^\"']+)[\"']", path.read_text(encoding="utf-8"))
+        }
+        self.assertTrue(named)
+        self.assertEqual(sorted((where, name) for where, name in named if name not in ACME_ICONS), [])
+
     def test_every_semantic_name_has_an_icon(self):
         from config.icons import ACME_ICONS
         from crud_views.lib.icons import resolve_icon
@@ -909,7 +927,7 @@ class IconVocabularyTests(SimpleTestCase):
         """Every icon value the example's code names, as (where, value): views, property groups, workflow, models,
         courier events and the sidebar menu."""
         from catalog.models import Product
-        from config.menu import MENU
+        from config.navigation import main as navigation
         from crud_views.lib.viewset import _REGISTRY
         from shipping.courier import EVENT_PLAN
 
@@ -950,10 +968,14 @@ class IconVocabularyTests(SimpleTestCase):
                         )
         for description, _location, _hours, icon in EVENT_PLAN:
             used.append((f"courier event {description}", icon))
-        # the sidebar takes CSS classes (config.icons.icon_class): "bi bi-<name>" back to the library's name
-        for entry in MENU:
-            if entry.get("icon"):
-                used.append((f"menu {entry['text']}", "bi:" + entry["icon"].removeprefix("bi bi-")))
+
+        def walk_nodes(nodes):
+            for node in nodes:
+                if node.icon:
+                    used.append((f"navigation {node.id}", settings.CRUD_VIEWS_ICONS[node.icon]))
+                walk_nodes(node.children or [])
+
+        walk_nodes(navigation.items)
         return [(where, value) for where, value in used if value]
 
     def test_every_icon_used_in_code_resolves(self):
@@ -1073,6 +1095,9 @@ class AdminltePagesTests(TestCase):
         ]
         self.assertEqual(missing, [])
         self.assertIn("showcaseitem-list", reached)
+        # roast batches nested under their lot, reached through the lot's NavBar and lot tree
+        for key in ("list", "detail", "update", "create"):
+            self.assertIn(f"lotbatch-{key}", reached)
 
     def test_every_page_has_no_data_coreui(self):
         # an attribute inside a tag; the theming page and the code panel show source text

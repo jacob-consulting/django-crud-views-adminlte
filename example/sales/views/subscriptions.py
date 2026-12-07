@@ -19,6 +19,7 @@ from crud_views.lib.views import (
     CreateViewParentMixin,
     CreateViewPermissionRequired,
     DeleteViewPermissionRequired,
+    ListViewFilterFormHelper,
     ListViewPermissionRequired,
     ListViewTableFilterMixin,
     ListViewTableMixin,
@@ -26,7 +27,6 @@ from crud_views.lib.views import (
     UpdateViewPermissionRequired,
 )
 from crud_views.lib.views.form import CustomFormNoObjectViewPermissionRequired
-from crud_views.lib.views.list import ListViewFilterFormHelper
 from crud_views.lib.viewset import ParentViewSet, ViewSet
 from django.contrib import messages
 from django.utils.html import format_html

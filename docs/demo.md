@@ -7,7 +7,7 @@ cupping sessions with score formsets, roast batches and shipments from a fake co
 "Show code" panel, and `/theming/` shows how the theme is built.
 
 The app code never imports the theme: it is a plain django-crud-views project with `crud_views_adminlte` in
-`INSTALLED_APPS`, a sidebar in `ADMINLTE["menu"]` (`example/config/menu.py`) that uses `viewset` entries, and the brand
+`INSTALLED_APPS`, a sidebar from an experimental navigation (`example/config/navigation.py`), and the brand
 (sienna `#a0522d`) in `example/static/acme/acme.css`, the one place the host's compiled stylesheet needs a rule per
 component (tracker A13).
 
@@ -32,6 +32,12 @@ sibling checkouts of django-crud-views that local development uses.
 | `sam` | `demo` | Account manager: only the customers granted to them |
 | `kim` | `demo` | Head roaster: lots, cupping and roasting; customers read-only |
 | `admin` | `admin` | Superuser created by `task up`: everything, plus `/admin/` |
+
+The sidebar is not a hand-written menu: `example/config/navigation.py` declares one experimental navigation (crud_views
+`Navigation`/`NavNode` declarations), and the theme's `sidebar_navigation` processor hands it to the host's sidebar, gated per user.
+The entry for the page you are on is highlighted by URL path, so a nested page such as a lot's batch lights up "Green
+lots". Open a green coffee lot (`/lot/<pk>/detail/`) to see the same navigation used in the page: a NavBar for the
+lot's sibling views and a tree of its batches and sessions, which collapses below the `lg` breakpoint.
 
 Compare the sidebars of the accounts: it shows what each may open. Sam still sees Customers without holding a view
 permission (tracker C7). Kim is offered only the bulk action "Mark roasted", not "Cancel orders" (tracker C10, fixed

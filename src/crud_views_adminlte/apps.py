@@ -19,17 +19,11 @@ class CrudViewsAdminlteConfig(AppConfig):
         from crud_views.lib.view.label_mode import register_label_mode_defaults
 
         import crud_views_adminlte.checks  # noqa: F401
-        from crud_views_adminlte.buttons import ADMINLTE_BUTTON_CLASSES
+        from crud_views_adminlte.buttons import theme_button_classes
         from crud_views_adminlte.icons import ADMINLTE_ICONS
 
         register_icons(ADMINLTE_ICONS)
         register_label_mode_defaults({"form": "both"})
-        register_button_classes(
-            {
-                key: value
-                for key, value in ADMINLTE_BUTTON_CLASSES.items()
-                if not key.startswith("workflow:") or self.apps.is_installed("crud_views_workflow")
-            }
-        )
+        register_button_classes(theme_button_classes(self.apps.is_installed))
         # Stock Bootstrap 5 provides the JS; the theme adds no scripts.
         register_assets("crud_views_adminlte", css=["crud_views_adminlte/crud_views_adminlte.css"])

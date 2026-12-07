@@ -8,7 +8,7 @@ Rule: every override, theme CSS rule or workaround gets an entry here in the sam
 `{# tracker <ID> #}` comment at the workaround. IDs: `C<n>` for django-crud-views findings, `A<n>` for
 adminlte-django findings.
 
-Reference commits: django-crud-views `95e3fb3377788fe8a951836a9845281e81a8952d` (last checked; since 2026-11-23 nox
+Reference commits: django-crud-views `b6dc4f10` (last checked 2026-12-06; since 2026-11-23 nox
 and CI test against django-crud-views `main`, no pin), adminlte-django
 0.3.3 (PyPI `adminlte-django`; not the unrelated `django-adminlte4`).
 
@@ -16,6 +16,53 @@ Status: **anticipated** (found by reading the code, not yet hit), **confirmed** 
 problem was reproduced), **filed** (issue number), **done** (fixed upstream and adopted here).
 
 Severity: **blocker**, **annoyance**, **cosmetic**.
+
+## Sync to b6dc4f10 (2026-12-06)
+
+Measured with nox `tests`/`examples` (3.15 x 6.1) against GitHub `main` @ `b6dc4f10`.
+
+- #457 renamed `OrderedUpDownPermissionRequired` to `OrderedDownViewPermissionRequired`, no alias. Adopted in the demo
+  (`example/catalog/views.py`); no theme code touched it.
+- #442/#438: `ListViewFilterFormHelper` is public from `crud_views.lib.views`. The demo's six imports moved from
+  `crud_views.lib.views.list`. The theme's own upstream imports (`ViewSet`, `crud_views.lib.exceptions`, `resolve_icon`,
+  `get_libraries`, `register_*`) are on upstream's public lists; the test-only `_REGISTRY` use stays.
+- #466 (phase 07.3, on branch `gsd/phase-07.3-...`, not yet on `main`): adopted ahead of merge. `card:primary` and
+  `card:primary:icon` are `btn btn-sm btn-outline-primary` (the lead card action is an outline, as `list:primary`).
+  **Re-check at the next sync** against the value that lands on `main`. Guard:
+  `test_card_lead_action_is_an_outline` (`tests/crud_views_adminlte/test_theme.py`).
+- Breadcrumbs (#419 stage 4): denied crumbs come with `url=None`; the C1 copy already renders those as text. C1-C11
+  unaffected (no change to the files they name).
+- No action: W352/W357 split, removed `crud_views/shared/config.html`, W111 (the theme's page passes), raised floors,
+  German catalogues, canaries (upstream runs Tabler and CoreUI only).
+- Experimental navigation (#423, #425, #428, #430): adopted. The sidebar can be fed by one navigation through the
+  optional `sidebar_navigation` processor (A21, A22), the in-page tree and NavBar get class keys and CSS (A23), checks
+  E016-E019 guard the setup, and the demo's main menu is `example/config/navigation.py` (lot tree and NavBar on the lot
+  pages; `dev/acme_example_drift.md` lists the differences from Acme's example). `ADMINLTE["menu"]` hosts are
+  unaffected.
+- Status notes: A10 and A14 are moot for a navigation-fed sidebar (upstream drops empty groups, no header without
+  entries) and still apply to `ADMINLTE["menu"]`; the demo no longer relies on either. C7 is unchanged: the Guardian
+  lists stay visible to every signed-in user, so Customers shows for Sam and for a user without any permission (Tabler
+  finding 45 describes the same behaviour; not new, not fixed by the navigation).
+- Rulings made during the run:
+  - The card Details outline (`card:primary`) is adopted ahead of #466 (see above).
+  - A request without a user gets an empty sidebar from the processor (no exception, no stray header).
+  - The demo's `roastery/views.py` imports `cv_is_modal_request` from the public `crud_views.lib.view` (CoreUI did the
+    same; Tabler still imports it from `.base`).
+  - users-new highlighting (`/users/new/` lights up Users, where Tabler marks nothing) is accepted under A22.
+- Browser pass (procedure step 4), 2026-12-06, headless Chromium 159 on the VM (Playwright), demo served on a spare
+  port (8000 was taken by another process): sidebar as alex, sam and kim, light and dark, 1280 and 375px: alex sees
+  every section including Users, sam and kim every section except Users; no sideways page scroll, the 375px sidebar
+  opens as an overlay. Highlight as alex: `/customer/19/order/72/detail/` Customers, `/lot/2/detail/` and
+  `/lot/2/lotbatch/30/detail/` Green lots, `/batch/30/detail/` Roast batches, `/orders/`, `/orders/card/` and
+  `/orders/create/` Orders, `/users/` Users. On the lot page the tree and NavBar render; below lg the tree sits behind
+  a "This lot" toggle that opens and closes. Product cards' Details outline (`btn btn-sm btn-outline-primary`) is
+  readable with sienna in both modes (light `#a0522d`, dark the lightened `rgb(175, 110, 79)` on the dark card), so no
+  `acme.css` rule is needed under A13. A modal delete (showcase item) opens and cancels, the order line formset adds a
+  row and marks one for removal, the customer form's `kind` toggle enables and shows `price_tier` and
+  `payment_terms`; no console errors on any of these pages. Not clicked through: the submits (covered by the demo
+  tests). Seen, not caused by this change: on the lot detail page in dark mode the collapsed property groups of the
+  object-detail accordion stay light.
+- Verification: `task test` (theme 111, demo 298, system check clean); nox `tests` and `examples` for 3.15 x 6.1 and 3.12 x 6.0, `package` and `docs`: 6/6 green (3.13 and 3.14 not run).
 
 ## 2026-11-23: CI, Codecov and Read the Docs
 
@@ -95,17 +142,20 @@ Pending pin bumps (the upstream PRs are still open; follow "Pin bump procedure" 
 | A7 | confirmed | `content_header` override in `src/crud_views_adminlte/templates/crud_views_adminlte/page.html` |
 | A8 | confirmed | the theme's `breadcrumb` block plus `CRUD_VIEWS_BREADCRUMB_PREFIX` |
 | A9 | confirmed | none; drift test in `tests/crud_views_adminlte/test_host_drift.py` |
-| A10 | confirmed | `ViewSetGateFilter` drops the parents it emptied (`menu.py`) |
+| A10 | confirmed | `ViewSetGateFilter` drops the parents it emptied (`menu.py`); moot for a navigation-fed sidebar (A21: upstream drops empty groups) |
 | A11 | confirmed | `SILENCED_SYSTEM_CHECKS = ["adminlte.W003"]` (settings, documented) |
 | A12 | confirmed (demo) | `example/templates/registration/login.html` |
 | A13 | confirmed (demo) | `example/static/acme/acme.css` (four more components and a working sidebar rule since the browser pass) |
-| A14 | confirmed | none in the theme; the demo gates its Users header with `can` (`example/config/menu.py`) |
+| A14 | confirmed | none in the theme; the demo no longer gates a header (its navigation drops the empty Users group, A21); moot for a navigation-fed sidebar (A21: no header without entries) |
 | A15 | confirmed | container classes in `src/crud_views_adminlte/buttons.py` |
 | A16 | confirmed (demo) | ApexCharts in `example/dashboard/` |
 | A17 | confirmed | `card:title` in `buttons.py` |
 | A18 | confirmed | `.card-header.d-flex::after` in `crud_views_adminlte.css` |
 | A19 | confirmed | crud_views' table template in the settings; recorded in `docs/theme_internals.md` |
 | A20 | confirmed | none (cosmetic) |
+| A21 | confirmed | `sidebar_navigation` / `sidebar_items` in `src/crud_views_adminlte/context_processors.py` |
+| A22 | confirmed | host `ActiveFilter` in `sidebar_items` (`context_processors.py`) |
+| A23 | confirmed | tree rules in `crud_views_adminlte.css`; `experimental-navigation-tree:*` keys in `buttons.py` |
 
 Comparison with the sibling trackers (Tabler: `tabler-test/dev/crud_views_upstream_findings_roastery.md`; CoreUI:
 `django-crud-views-core-ui/superpowers/notes/upstream-tracker.md`):
@@ -490,6 +540,8 @@ Open items from the browser pass that are not entries here (third party or demo-
 - Proposed upstream fix: in `GateFilter`, treat `href == "#"` like a missing link (or have `HrefFilter` leave
   submenu parents without `href`).
 - Verified against: adminlte-django 0.3.3
+- Note (2026-12-06): moot for a sidebar fed by an experimental navigation (A21): upstream drops groups left
+  without children before the bridge sees them; still applies to `ADMINLTE["menu"]`.
 
 ## A11. The menu check rejects keys of custom filters
 
@@ -552,12 +604,15 @@ Open items from the browser pass that are not entries here (third party or demo-
   for a user without `auth.view_user`: the "Users" header is rendered.
 - Workaround: none in the theme (the host's `GateFilter` runs after the theme's filters, so no theme filter can see
   the final list); `NavigationTests.test_sections_follow_the_permissions` in `example/dashboard/tests.py` asserts the
-  links, not the headers. The demo (Task 10) gates the one header whose section is a single `can` entry: `{"header":
-  "Users", "can": "auth.view_user"}` in `example/config/menu.py` (the host's `GateFilter` honours `can` on any item);
-  `NavigationTests.test_the_users_header_follows_the_users_permission`. Sections of `viewset` entries cannot repeat
+  links, not the headers. The demo (Task 10) gated the one header whose section is a single `can` entry: `{"header":
+  "Users", "can": "auth.view_user"}` (the host's `GateFilter` honours `can` on any item) in its former
+  `ADMINLTE["menu"]`; it no longer does, because its navigation drops the empty Users group. Sections of `viewset` entries cannot repeat
   their gate on the header; with the seeded roles they are never empty (sam and kim see every section except Users).
 - Proposed upstream fix: after gating, drop a `header` item followed by no visible item before the next header.
 - Verified against: adminlte-django 0.3.3
+- Note (2026-12-06): moot for a sidebar fed by an experimental navigation (A21): a header is emitted only for a
+  group upstream kept, which has at least one entry; the demo no longer gates a header; still applies to
+  `ADMINLTE["menu"]` users.
 
 ## A15. Every `<fieldset>` is boxed
 
@@ -648,3 +703,54 @@ Open items from the browser pass that are not entries here (third party or demo-
 - Proposed upstream fix: centre the breadcrumb with `min-height: 2.5rem; align-items: center` instead of the line
   height.
 - Verified against: adminlte-django 0.3.3
+
+## A21. The sidebar takes only `ADMINLTE["menu"]` items
+
+- Status: confirmed · Severity: annoyance
+- Symptom: the host builds `adminlte_menu_sidebar` from `ADMINLTE["menu"]` through its filters, one entry in, one out.
+  A navigation tree resolved per request (django-crud-views' experimental `Navigation`, with its own access and
+  active state) has no way in except replacing the whole list, and the partial renders no `aria-current="page"` on
+  the current entry.
+- Minimal repro: show a `crud_views_experimental` `Navigation` in the AdminLTE sidebar without overriding
+  `adminlte/partials/*`.
+- Workaround: `src/crud_views_adminlte/context_processors.py` (`sidebar_navigation`, listed after the host's
+  processor) replaces `adminlte_menu_sidebar` with the navigation converted to the host's item dicts (top-level group
+  → `header`, deeper group → treeview `submenu`, link → `text`/`href`/`icon`; a group's own URL is not rendered; no
+  `aria-current`). An unprefixed icon value is a raw CSS class (C4), so only values with no class form (unknown
+  library prefix, non-font renderer) get the host's fallback icon. A request without a `user` gets an empty sidebar
+  (as `ViewSetGateFilter`). Guarded by `SidebarBridgeTests` in `tests/crud_views_adminlte/test_navigation.py`.
+- Proposed upstream fix: a documented hook for the sidebar source (a callable setting returning items), and
+  `aria-current="page"` on the active link in `menu-item.html`.
+- Verified against: adminlte-django 0.3.3, django-crud-views `b6dc4f10`
+
+## A22. Sidebar highlighting follows the URL path, not the ViewSet ancestry
+
+- Status: confirmed · Severity: cosmetic
+- Symptom: a context processor has the request but no view, so the experimental navigation (without
+  `NavigationContext.view`) reports only `current_page` for ViewSet nodes; a detail, edit or child page would mark no
+  entry. The host's `ActiveFilter` marks entries by URL prefix instead, so highlighting follows the URL path: a page
+  whose URL is not nested under its list's URL marks nothing, where the Tabler theme (view passed, ViewSet ancestry)
+  would mark the section.
+- Minimal repro: `resolve_navigation("main", NavigationContext(request=request))` on `/author/1/detail/`: the
+  Authors node has `active`, `active_ancestor` and `current_page` all False.
+- Workaround: `sidebar_items` in `src/crud_views_adminlte/context_processors.py` passes the converted items through
+  the host's public `django_adminlte4.menu.filters.ActiveFilter(request)` (explicit `active` kept, the rest matched by
+  `href` + `/*`, path segments; treeview parents of an active child opened).
+  `test_prefix_highlight_marks_detail_page` and `test_prefix_highlight_is_path_segment_based`.
+- Proposed upstream fix: none needed on the host side; django-crud-views could derive the current location from
+  `request.resolver_match` when no view is given (section activity without the view object).
+- Verified against: adminlte-django 0.3.3, django-crud-views `b6dc4f10`
+
+## A23. Experimental navigation tree needs its own density, indent and hover
+
+- Status: confirmed · Severity: cosmetic
+- Symptom: upstream's tree defaults (`navigation.css`, django-crud-views `crud_views_experimental`) are visual CSS in
+  `:where()`, sized for a full-width page (2.5rem rows, 1rem text). In the narrow col-lg-3 card where the page renders the tree (not AdminLTE's sidebar) they are too loose;
+  Bootstrap's `.list-unstyled` and `.small` also beat the nested indent (upstream #432) and the small-text size, and
+  the tree's links need a body colour and a hover background.
+- Minimal repro: render a `Navigation` with `tree.html` and the stock class keys on an AdminLTE page.
+- Workaround: `cv-adminlte-tree*` classes through the `experimental-navigation-tree:*` keys (`buttons.py`) and their
+  rules in `src/crud_views_adminlte/static/crud_views_adminlte/crud_views_adminlte.css` (hover `--bs-tertiary-bg`);
+  guarded by `tests/crud_views_adminlte/test_navigation.py`.
+- Proposed upstream fix: none needed beyond #430 (visual defaults in `:where()`); this is the intended override path.
+- Verified against: django-crud-views `b6dc4f10`

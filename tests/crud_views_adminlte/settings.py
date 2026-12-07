@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     # The theme overrides crud_views templates, so it must come before crud_views.
     "crud_views_adminlte",
     "crud_views.apps.CrudViewsConfig",
+    "crud_views_experimental",
     "crud_views_object_detail",
     "tests.crud_views_adminlte.testapp",
 ]

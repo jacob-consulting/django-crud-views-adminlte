@@ -29,7 +29,7 @@ THEME_DIR = SRC_DIR / "crud_views_adminlte"
 SETTINGS_FILE = EXAMPLE_DIR / "config" / "settings.py"
 
 #: an app's Python files shown in the panel, in this order; ``views/*.py`` takes the place of ``views.py``
-APP_FILES = ("models.py", "forms.py", "workflow.py", "resources.py", "views.py")
+APP_FILES = ("models.py", "forms.py", "workflow.py", "resources.py", "navigation.py", "views.py")
 
 #: the settings.py assignments the theming page shows; nothing else of settings.py is ever read out
 THEME_SETTINGS = (
@@ -42,6 +42,8 @@ THEME_SETTINGS = (
     "CRISPY_ALLOWED_TEMPLATE_PACKS",
     "CRISPY_TEMPLATE_PACK",
     "CRUD_VIEWS_EXTENDS",
+    "CRUD_VIEWS_NAVS",
+    "CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION",
     "CRUD_VIEWS_ICONS",
     "CRUD_VIEWS_BREADCRUMB_PREFIX",
     "DJANGO_TABLES2_TEMPLATE",

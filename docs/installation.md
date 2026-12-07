@@ -95,6 +95,23 @@ the theme's tests run under, so it cannot drift from what works.
 The rest of a settings module (database, middleware, `STATIC_URL`, `LOGIN_URL`) is yours. Use a real `LOGIN_URL`: the
 host's sign-in page and the menu's gating assume signed-in users.
 
+### Optional: experimental navigation
+
+To feed the sidebar from a django-crud-views experimental navigation, add three lines to the block above (see
+[Menu](menu.md#sidebar-from-experimental-navigation)):
+
+```python
+# settings.py (optional: experimental navigation)
+INSTALLED_APPS.insert(INSTALLED_APPS.index("crud_views.apps.CrudViewsConfig") + 1, "crud_views_experimental")
+CRUD_VIEWS_ADMINLTE_SIDEBAR_NAVIGATION = "main"  # a key of CRUD_VIEWS_NAVS or a register_navigation() name
+TEMPLATES[0]["OPTIONS"]["context_processors"].append(  # after the host's processor
+    "crud_views_adminlte.context_processors.sidebar_navigation"
+)
+```
+
+In a real settings module you write the app and the processor into their lists directly. The block is exercised by
+`test_docs_optional_navigation_block`.
+
 ### Order of `INSTALLED_APPS`
 
 The theme shadows templates of `crud_views` and `crud_views_object_detail`, and Django's app template loader takes the
@@ -145,6 +162,7 @@ python manage.py check --fail-level WARNING
 |---|---|---|
 | `crud_views_adminlte.E001` | Error | `crud_views_adminlte` is listed after `crud_views` or `crud_views_object_detail`. |
 | `crud_views_adminlte.E010`-`E015` | Error | A `viewset` menu entry or the filter list is wrong; see [Menu](menu.md#system-checks). |
+| `crud_views_adminlte.E016`-`E019` | Error | The sidebar navigation setting is unusable; see [Menu](menu.md#system-checks). |
 
 ## Your own page layer
 

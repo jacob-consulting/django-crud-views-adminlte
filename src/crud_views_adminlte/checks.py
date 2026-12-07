@@ -1,5 +1,7 @@
 from django.apps import apps
+from django.conf import settings
 from django.core.checks import CheckMessage, Error, Tags, register
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.module_loading import import_string
 
 #: Apps whose templates the theme overrides: Django's app template loader takes the first app that has the template,
@@ -138,4 +140,73 @@ def check_menu(app_configs=None, **kwargs) -> list[CheckMessage]:
         )
     for location, item in entries:
         errors.extend(_entry_errors(location, item))
+    return errors
+
+
+HOST_PROCESSOR = "django_adminlte4.context_processors.adminlte"
+BRIDGE_PROCESSOR = "crud_views_adminlte.context_processors.sidebar_navigation"
+
+
+def _context_processors() -> list[str]:
+    """The DjangoTemplates backends' ``context_processors``, in order, one backend after the other."""
+    processors: list[str] = []
+    for backend in settings.TEMPLATES:
+        if backend.get("BACKEND") == "django.template.backends.django.DjangoTemplates":
+            processors.extend(backend.get("OPTIONS", {}).get("context_processors", []))
+    return processors
+
+
+@register(Tags.templates)
+def check_sidebar_navigation(app_configs=None, **kwargs) -> list[CheckMessage]:
+    """Errors for a sidebar navigation setting that would fail or be ignored when a page renders."""
+    from crud_views_adminlte.context_processors import SETTING
+
+    name = getattr(settings, SETTING, None)
+    if not name:
+        return []
+    if not apps.is_installed("crud_views_experimental"):
+        return [
+            Error(
+                f"{SETTING} is set, but crud_views_experimental is not in INSTALLED_APPS.",
+                hint="Add 'crud_views_experimental' to INSTALLED_APPS, or remove the setting.",
+                id="crud_views_adminlte.E016",
+            )
+        ]
+    errors: list[CheckMessage] = []
+    from crud_views_experimental.navigation import get_navigation
+
+    try:
+        navigation = get_navigation(name)
+    except (ImproperlyConfigured, ImportError) as exc:
+        errors.append(
+            Error(
+                f"{SETTING} = {name!r} does not name a navigation: {exc}",
+                hint="Use a key of CRUD_VIEWS_NAVS or a name given to register_navigation().",
+                id="crud_views_adminlte.E017",
+            )
+        )
+    else:
+        if navigation.viewset is not None:
+            errors.append(
+                Error(
+                    f"{SETTING} = {name!r} names a navigation with an owner (viewset={navigation.viewset!r}): a "
+                    "context processor has no view or root to resolve the owner from, so every page would raise "
+                    "ImproperlyConfigured.",
+                    hint="Declare the navigation without viewset=; give its nodes viewset= / key= instead.",
+                    id="crud_views_adminlte.E019",
+                )
+            )
+    processors = _context_processors()
+    if BRIDGE_PROCESSOR not in processors or (
+        HOST_PROCESSOR in processors and processors.index(BRIDGE_PROCESSOR) < processors.index(HOST_PROCESSOR)
+    ):
+        errors.append(
+            Error(
+                f"{SETTING} is set, but {BRIDGE_PROCESSOR!r} is not a context processor after {HOST_PROCESSOR!r}: "
+                "the sidebar would stay the host's ADMINLTE['menu'].",
+                hint=f"List {BRIDGE_PROCESSOR!r} after {HOST_PROCESSOR!r} in the DjangoTemplates "
+                "OPTIONS['context_processors'].",
+                id="crud_views_adminlte.E018",
+            )
+        )
     return errors

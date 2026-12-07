@@ -59,6 +59,8 @@ ACME_ICONS: dict[str, str] = {
     "docs": "book",
     "code": "code-slash",
     "file": "file-earmark-code",
+    # page chrome: the lot tree card's show/hide toggle on narrow screens
+    "expand": "chevron-double-down",
 }
 
 

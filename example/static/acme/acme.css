@@ -170,3 +170,12 @@
   line-height: 1;
 }
 .acme-avatar-md { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+
+/* Lot tree (roastery/lot_tree_node.html): a roast batch's profile and weight loss on a second line under its label,
+   so the narrow col-lg-3 card does not push the caption past its edge. */
+.acme-tree-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}

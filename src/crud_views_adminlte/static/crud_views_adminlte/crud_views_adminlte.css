@@ -25,3 +25,55 @@
   position: relative;
   overflow-x: auto;
 }
+
+/* tracker A23: experimental navigation tree (django-crud-views' crud_views_experimental; upstream #430, #432). Upstream
+   keeps the tree's visual defaults (2.5rem disclosure column and rows, .5rem 1rem padding, 1rem text, the nested
+   indent) in :where(), so these classes win whatever the load order. The tree:* class keys (buttons.py) put them on the
+   wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit the page's narrow col-lg-3 card, where the tree renders (not AdminLTE's sidebar). */
+.cv-adminlte-tree { /* tracker A23 */
+  font-size: 0.875rem;
+}
+
+/* tracker A23: Bootstrap's .small (.875em, relative to the tree's .875rem) beats upstream's :where() size. */
+.cv-adminlte-tree :is(small, .small) {
+  font-size: 0.875rem;
+}
+
+/* tracker A23: Bootstrap's .list-unstyled resets the nested list's margin, so upstream's indent (#432) is restored. */
+.cv-adminlte-tree-list .cv-adminlte-tree-list {
+  margin-inline-start: 1rem;
+}
+
+.cv-adminlte-tree-item { /* tracker A23 */
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.25rem;
+  align-items: center;
+}
+
+.cv-adminlte-tree-row { /* tracker A23 */
+  min-block-size: 2rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* tracker A23: Bootstrap's .btn and .btn-sm set the toggle's padding with one class each; two classes win. */
+.cv-adminlte-tree .cv-adminlte-tree-toggle {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+}
+
+/* tracker A23: link colour is the body colour (a tree of links in link colour reads as one block); the current item
+   (upstream sets aria-current with the tree:link-active key) keeps the key's colour. Hover is --bs-tertiary-bg. */
+a.cv-adminlte-tree-row:not([aria-current]) {
+  color: var(--bs-body-color);
+}
+
+a.cv-adminlte-tree-row:not([aria-current]):hover { /* tracker A23 */
+  background-color: var(--bs-tertiary-bg);
+}
+
+/* tracker A23: badges stay on one line; upstream's navigation.css sets white-space: normal on them outside :where(). */
+.cv-adminlte-tree .cv-adminlte-tree-row .badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

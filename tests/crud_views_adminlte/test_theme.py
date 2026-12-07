@@ -2,6 +2,7 @@
 
 import lxml.html
 import pytest
+from crud_views.lib.button_classes import get_button_classes
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
@@ -155,3 +156,18 @@ def test_content_and_scripts(admin_client, author):
     assert "Ursula Le Guin" in text(content)
     html = response.content.decode()
     assert "crud_views/js/" in html[html.index("</main>") :]
+
+
+def test_card_lead_action_is_an_outline(admin_client, author):
+    # upstream #466: the lead card action is a primary outline, not a filled button
+    classes = get_button_classes()
+    assert classes["card:primary"] == "btn btn-sm btn-outline-primary"
+    assert classes["card:primary:icon"] == "btn btn-sm btn-outline-primary px-2"
+    doc = page(admin_client.get(reverse("card_author-card")))
+    assert doc.cssselect("main .card")
+    (details,) = [a for a in doc.cssselect("main a") if text(a) == "Details"]
+    assert "btn-outline-primary" in details.get("class").split()
+    containers = doc.cssselect(f"main .{get_button_classes()['card:container'].replace(' ', '.')}")
+    assert containers
+    for el in (e for c in containers for e in c.iter()):
+        assert "btn-primary" not in (el.get("class") or "").split()

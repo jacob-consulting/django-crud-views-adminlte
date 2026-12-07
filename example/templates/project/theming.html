@@ -18,7 +18,8 @@
       <a href="{{ host.url }}" target="_blank" rel="noopener">{{ host.name }}</a> {{ host.version }}, the AdminLTE&nbsp;4
       shell that also renders the dashboard, the user list and this page; whatever it does not override falls through
       to django-crud-views’ stock Bootstrap&nbsp;5 templates. Button classes and icons are registered through upstream
-      hooks in <code>apps.py</code>, and <code>menu.py</code> lets the shell’s sidebar menu name ViewSets; no
+      hooks in <code>apps.py</code>, and <code>context_processors.py</code> feeds the shell’s sidebar from the navigation declared in
+      <code>config/navigation.py</code>; no
       crud_views or adminlte-django code is patched or subclassed. The <code>sales</code>, <code>catalog</code>,
       <code>roastery</code> and <code>shipping</code> apps never import it: open
       <span class="text-nowrap">{% cv_icon "code" "me-1" %}Show code</span> on any of their pages to check.

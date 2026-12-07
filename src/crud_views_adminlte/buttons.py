@@ -23,6 +23,8 @@ light and dark mode. How the CoreUI theme's values translate:
 - Subtle badges ``bg-*-subtle text-*-emphasis`` are valid Bootstrap 5.3 and used as in CoreUI.
 """
 
+from collections.abc import Callable
+
 ADMINLTE_BUTTON_CLASSES: dict[str, str | None] = {
     "workflow:badge-primary": "badge bg-primary-subtle text-primary-emphasis",
     "workflow:badge-secondary": "badge bg-secondary-subtle text-secondary-emphasis",
@@ -59,7 +61,8 @@ ADMINLTE_BUTTON_CLASSES: dict[str, str | None] = {
     "list:secondary": "btn btn-sm btn-outline-secondary",
     "list:tertiary": "btn btn-sm btn-outline-secondary",
     "list:danger": "btn btn-sm btn-outline-danger",
-    "card:primary": "btn btn-sm btn-primary",
+    # upstream #466 (phase 07.3, not yet on main): the lead card action is an outline; theme-owned value
+    "card:primary": "btn btn-sm btn-outline-primary",
     "card:secondary": "btn btn-sm btn-outline-secondary",
     "card:tertiary": "btn btn-sm btn-outline-secondary",
     "card:danger": "btn btn-sm btn-outline-danger",
@@ -199,8 +202,43 @@ ADMINLTE_BUTTON_CLASSES: dict[str, str | None] = {
     "list:secondary:icon": "btn btn-sm btn-outline-secondary px-2",
     "list:tertiary:icon": "btn btn-sm btn-outline-secondary px-2",
     "list:danger:icon": "btn btn-sm btn-outline-danger px-2",
-    "card:primary:icon": "btn btn-sm btn-primary px-2",
+    "card:primary:icon": "btn btn-sm btn-outline-primary px-2",
     "card:secondary:icon": "btn btn-sm btn-outline-secondary px-2",
     "card:tertiary:icon": "btn btn-sm btn-outline-secondary px-2",
     "card:danger:icon": "btn btn-sm btn-outline-danger px-2",
+    # Experimental navigation (django-crud-views' crud_views_experimental app). Registered only when that app is
+    # installed, see theme_button_classes(). The top:* values serve projects that use upstream's stock navbar.html; the
+    # tree keys carry the theme's cv-adminlte-tree* classes, which crud_views_adminlte.css sizes (tracker A23).
+    # AdminLTE has no ghost buttons: the toggle is a small link-styled button.
+    "experimental-navigation-top:wrapper": "cv-experimental-navigation-top",
+    "experimental-navigation-top:list": "navbar-nav",
+    "experimental-navigation-top:item": "nav-item dropdown",
+    "experimental-navigation-top:link": "nav-link",
+    "experimental-navigation-top:dropdown-link": "dropdown-item",
+    "experimental-navigation-top:link-active": "active",
+    "experimental-navigation-top:link-section": "active",
+    "experimental-navigation-top:toggle": "nav-link dropdown-toggle",
+    "experimental-navigation-top:group": "dropdown-header",
+    "experimental-navigation-top:dropdown": "dropdown-menu",
+    "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree cv-adminlte-tree",
+    "experimental-navigation-tree:list": "list-unstyled mb-0 cv-adminlte-tree-list",
+    "experimental-navigation-tree:item": "position-relative cv-adminlte-tree-item",
+    "experimental-navigation-tree:link": (
+        "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-adminlte-tree-row"
+    ),
+    "experimental-navigation-tree:link-active": "bg-primary-subtle text-primary-emphasis fw-semibold",
+    "experimental-navigation-tree:link-section": "fw-semibold",
+    "experimental-navigation-tree:toggle": "btn btn-sm btn-link link-secondary p-1 cv-adminlte-tree-toggle",
+    "experimental-navigation-tree:group": "text-uppercase text-body-secondary small fw-medium cv-adminlte-tree-row",
 }
+
+
+def theme_button_classes(is_installed: Callable[[str], bool]) -> dict[str, str | None]:
+    """The class table to register: the workflow and experimental navigation keys only when their app is installed
+    (upstream registers their defaults only then, so a key for an absent app has no upstream key to extend)."""
+    classes = dict(ADMINLTE_BUTTON_CLASSES)
+    if not is_installed("crud_views_workflow"):
+        classes = {key: value for key, value in classes.items() if not key.startswith("workflow:")}
+    if not is_installed("crud_views_experimental"):
+        classes = {key: value for key, value in classes.items() if not key.startswith("experimental-navigation-")}
+    return classes

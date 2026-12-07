@@ -213,11 +213,10 @@ ADMINLTE = {
     # The django-crud-views links go left: footer_right is hidden below the sm breakpoint.
     "footer_left": (
         "&copy; Acme Roasters. A demo of django-crud-views-adminlte."
-        ' &middot; <a href="https://django-crud-views.readthedocs.io/" class="link-secondary text-decoration-none"'
-        ' target="_blank" rel="noopener"><i class="bi bi-book" aria-hidden="true"></i> Docs</a>'
-        ' &middot; <a href="https://github.com/jacob-consulting/django-crud-views" class="link-secondary'
-        ' text-decoration-none" target="_blank" rel="noopener">'
-        '<i class="bi bi-github" aria-hidden="true"></i> GitHub</a>'
+        ' &middot; <a href="https://django-crud-views.readthedocs.io/" class="text-reset" target="_blank"'
+        ' rel="noopener"><i class="bi bi-book" aria-hidden="true"></i> Docs</a>'
+        ' &middot; <a href="https://github.com/jacob-consulting/django-crud-views" class="text-reset" target="_blank"'
+        ' rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>'
     ),
     "footer_right": "Demo data only",
     "navbar_search": False,

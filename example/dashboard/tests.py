@@ -66,6 +66,10 @@ class DashboardTests(TestCase):
         # The links are in footer_left: footer_right is hidden below the sm breakpoint.
         right = re.search(r'<div class="float-end d-none d-sm-inline">.*?</div>', footer, re.S).group(0)
         self.assertNotIn("readthedocs", right)
+        # Not link-secondary: Bootstrap keeps it a fixed grey, too faint on the dark footer.
+        # The links inherit the footer's text colour instead.
+        self.assertNotIn("link-secondary", footer)
+        self.assertEqual(footer.count('class="text-reset" target="_blank"'), 2)
 
 
 class DemoAccountTests(TestCase):
